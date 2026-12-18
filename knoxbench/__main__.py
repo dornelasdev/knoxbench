@@ -2,7 +2,9 @@
 
 import argparse
 import sys
+from pathlib import Path
 
+from .pow_bench import run_benchmark
 from .pow_trace import PowTrace, trace_pow
 
 
@@ -38,14 +40,35 @@ def main() -> int:
         prog="python3 -m knoxbench",
         description="Offline experiments with public toy inputs."
     )
-    commands = parser.add_subparsers(required=True)
+    commands = parser.add_subparsers(dest="command", required=True)
     trace_command = commands.add_parser("trace", help="show reference arithmetic steps")
     operations = trace_command.add_subparsers(required=True)
     power = operations.add_parser("pow", help="trace modular exponentiation")
     power.add_argument("base", type=int)
     power.add_argument("exponent", type=int, help="nonnegative integer")
     power.add_argument("modulus", type=int, help="positive integer")
+
+    bench = commands.add_parser("bench", help="measure ordinary execution time")
+    benchmarks = bench.add_subparsers(required=True)
+    bench_pow = benchmarks.add_parser("pow", help="time built-in pow(42, 163, 31243)")
+    bench_pow.add_argument("--repeat", type=int, default=20, help="batches (default 20)")
+    bench_pow.add_argument(
+        "--batch-size", type=int, default=1000, help="calls per batch (default 1000)"
+    )
+    bench_pow.add_argument("--csv", type=Path, help="save samples to a new CSV file")
     args = parser.parse_args()
+
+    if args.command == "bench":
+        try:
+            run_benchmark(args.repeat, args.batch_size, args.csv)
+        except FileExistsError:
+            bench_pow.error(f"{args.csv} already exists. Choose a new --csv path.")
+        except (ValueError, OSError) as error:
+            bench_pow.error(str(error))
+        except RuntimeError as error:
+            print(f"Check failed: {error}", file=sys.stderr)
+            return 1
+        return 0
 
     try:
         trace = trace_pow(args.base, args.exponent, args.modulus)
