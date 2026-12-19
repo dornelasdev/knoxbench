@@ -1,10 +1,12 @@
 """Command-line entry point for Knoxbench."""
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
 from .aes_gcm_demo import run_aes_gcm_demo
+from .digest import sha256_file
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 from .rsa_demo import run_rsa_demo
@@ -55,6 +57,12 @@ def show_aes_gcm_demo() -> int:
     return 0 if result.passed else 1
 
 
+def sha256_hex(value: str) -> str:
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", value):
+        raise argparse.ArgumentTypeError("expected 64 hexadecimal digits for SHA-256")
+    return value.lower()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="python3 -m knoxbench",
@@ -89,6 +97,14 @@ def main() -> int:
         "-o", "--csv", type=Path, metavar="FILE", help="save a new CSV file"
     )
 
+    digest = commands.add_parser(
+        "digest",
+        help="compute or verify a file's SHA-256 digest",
+        description="Read a local file in chunks. Verification needs a trusted digest.",
+    )
+    digest.add_argument("file", type=Path, help="path to a regular file")
+    digest.add_argument("--verify", type=sha256_hex, metavar="HEX", help="expected SHA-256 digest")
+
     demo = commands.add_parser("demo", help="run a library demonstration")
     demos = demo.add_subparsers(dest="demo", required=True)
     demos.add_parser(
@@ -109,6 +125,19 @@ def main() -> int:
     elif argv[:2] in (["trace", "pow"], ["bench", "pow"]):
         del argv[1]
     args = parser.parse_args(argv)
+
+    if args.command == "digest":
+        try:
+            actual = sha256_file(args.file)
+        except (OSError, ValueError) as error:
+            digest.error(str(error))
+
+        if args.verify is None:
+            print(actual)
+            return 0
+        matches = actual == args.verify
+        print("SHA-256 match" if matches else "SHA-256 mismatch")
+        return 0 if matches else 1
 
     if args.command == "demo":
         try:

@@ -1,9 +1,10 @@
 # Knoxbench
 
-Run these commands with uv from the repository root. Both use only the
-Python 3.9+ standard library. You can also run them with `python3 -m knoxbench` directly.
+Run these commands with uv from the repository root. `trace`, `bench` and
+`digest` need only the Python 3.9+ standard library. You can also run them
+with `python3 -m knoxbench` directly.
 
-Use only public toy numbers. The trace prints inputs and intermediate values.
+Use public toy numbers for the trace. It prints inputs and intermediate values.
 
 ```sh
 uv run python -m knoxbench trace
@@ -61,6 +62,19 @@ deviation (MAD), a measure of how far they typically fall from the median.
 The CSV records one row per batch with raw nanoseconds, ns/call, inputs,
 batch settings, Python, platform, processor and timer. Existing files are
 never overwritten.
+
+## Does this file match a trusted SHA-256 digest?
+
+```sh
+uv run python -m knoxbench digest tests/fixtures/abc.txt
+uv run python -m knoxbench digest tests/fixtures/abc.txt --verify ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+```
+
+`digest` reads one local file in chunks and prints its SHA-256 in hexadecimal.
+The fixture contains just the three bytes `abc`. With `--verify`, exit status
+`0` means match, `1` means mismatch and `2` means invalid input or a file error.
+Authenticity depends on getting the expected digest from a trusted source.
+Use a dedicated password hashing tool for passwords.
 
 ## Does encrypting the same message twice give the same ciphertext?
 
