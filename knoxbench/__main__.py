@@ -11,6 +11,7 @@ from .ed25519_demo import run_ed25519_demo
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 from .rsa_demo import run_rsa_demo
+from .x25519_demo import run_x25519_demo
 
 
 def print_trace(base: int, exponent: int, modulus: int, trace: PowTrace) -> None:
@@ -63,6 +64,14 @@ def show_ed25519_demo() -> int:
     print(f"Original message verified: {'yes' if result.original_verified else 'no'}")
     print(f"Modified message rejected: {'yes' if result.modified_rejected else 'no'}")
     return 0 if result.original_verified and result.modified_rejected else 1
+
+
+def show_x25519_demo() -> int:
+    result = run_x25519_demo()
+    print(f"HKDF-SHA256 key size: {result.key_size} bytes")
+    print(f"Derived keys match: {'yes' if result.keys_match else 'no'}")
+    print("Peer authentication: none")
+    return 0 if result.key_size == 32 and result.keys_match else 1
 
 
 def sha256_hex(value: str) -> str:
@@ -130,6 +139,11 @@ def main() -> int:
         help="verify a signature against the original and a modified message",
         description="Sign a fixed message with a fresh Ed25519 key. Requires cryptography.",
     ).set_defaults(show=show_ed25519_demo, algorithm="Ed25519")
+    demos.add_parser(
+        "x25519",
+        help="compare two locally derived keys using X25519 and HKDF",
+        description="Derive matching keys without peer authentication. Requires cryptography.",
+    ).set_defaults(show=show_x25519_demo, algorithm="X25519")
 
     # Expand the example and strip only the legacy command prefix before parsing.
     argv = sys.argv[1:]

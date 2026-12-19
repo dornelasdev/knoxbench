@@ -4,3 +4,4 @@
 
 - Compute a file's SHA-256 with `uv run python -m knoxbench digest tests/fixtures/abc.txt`. Add `--verify HEX` to check a trusted digest.
 - Run `uv run --extra ed25519 python -m knoxbench demo ed25519` to see an Ed25519 signature verify for the original message and fail after a one-byte change.
+- Run `uv run --extra x25519 python -m knoxbench demo x25519` to check that two local peers derive matching keys with X25519 and HKDF-SHA256. Peer identities remain unauthenticated.

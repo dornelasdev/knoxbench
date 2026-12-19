@@ -118,6 +118,21 @@ signs a fixed synthetic message with a fresh in-memory key. The public key
 verifies the original. Appending one byte makes verification of the same
 signature raise `InvalidSignature`. The CLI prints only the two outcomes.
 
+## Can two peers derive the same key independently?
+
+```sh
+uv run --extra x25519 python -m knoxbench demo x25519
+```
+
+Two local peers generate independent ephemeral [X25519](https://cryptography.io/en/stable/hazmat/primitives/asymmetric/x25519/)
+keypairs. Each uses the other peer's public key and applies
+[HKDF-SHA256](https://cryptography.io/en/stable/hazmat/primitives/key-derivation-functions/#hkdf)
+to its shared secret with the same fresh salt and context. The CLI reports
+whether the 32-byte keys match without printing either key.
+
+Key agreement alone cannot authenticate the peers. This in-memory demo
+does not implement SSH.
+
 ## Verify the setup
 
 Check the lockfile, sync the project environment and run the full suite.

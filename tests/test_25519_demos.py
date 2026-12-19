@@ -3,9 +3,10 @@ import sys
 import unittest
 from importlib.util import find_spec
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from knoxbench.ed25519_demo import run_ed25519_demo
+from knoxbench.x25519_demo import run_x25519_demo
 
 
 requires_crypto = unittest.skipUnless(
@@ -63,5 +64,52 @@ class Ed25519DemoTests(unittest.TestCase):
 
     def test_rejects_external_message(self):
         run = run_demo("ed25519", "message")
+        self.assertEqual(run.returncode, 2)
+        self.assertEqual(run.stdout, "")
+
+
+class X25519DemoTests(unittest.TestCase):
+    @requires_crypto
+    def test_derived_keys_match(self):
+        result = run_x25519_demo()
+        self.assertEqual(result.key_size, 32)
+        self.assertTrue(result.keys_match)
+
+    @requires_crypto
+    def test_separate_peers_and_mismatched_derivations(self):
+        alice, bob = Mock(), Mock()
+        with patch("cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey") as keys:
+            keys.generate.side_effect = [alice, bob]
+            with patch("cryptography.hazmat.primitives.kdf.hkdf.HKDF") as hkdf:
+                hkdf.return_value.derive.side_effect = [b"a" * 32, b"b" * 32]
+                result = run_x25519_demo()
+        alice.exchange.assert_called_once_with(bob.public_key.return_value)
+        bob.exchange.assert_called_once_with(alice.public_key.return_value)
+        first, second = hkdf.call_args_list
+        self.assertEqual(first.kwargs["salt"], second.kwargs["salt"])
+        self.assertEqual(first.kwargs["info"], second.kwargs["info"])
+        self.assertFalse(result.keys_match)
+
+    @requires_crypto
+    def test_cli_prints_only_summary(self):
+        run = run_demo("x25519")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stderr, "")
+        self.assertEqual(
+            run.stdout,
+            "HKDF-SHA256 key size: 32 bytes\n"
+            "Derived keys match: yes\n"
+            "Peer authentication: none\n",
+        )
+
+    def test_missing_dependency(self):
+        run = run_demo("x25519", stdlib_only=True)
+        self.assertEqual(run.returncode, 1)
+        self.assertEqual(run.stdout, "")
+        self.assertIn("uv run --extra x25519 python -m knoxbench demo x25519", run.stderr)
+        self.assertNotIn("Traceback", run.stderr)
+
+    def test_rejects_external_peer(self):
+        run = run_demo("x25519", "peer")
         self.assertEqual(run.returncode, 2)
         self.assertEqual(run.stdout, "")
