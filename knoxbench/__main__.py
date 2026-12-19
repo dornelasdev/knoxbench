@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
+from .rsa_demo import run_rsa_demo
 
 
 def print_trace(base: int, exponent: int, modulus: int, trace: PowTrace) -> None:
@@ -69,6 +70,14 @@ def main() -> int:
         "-o", "--csv", type=Path, metavar="FILE", help="save a new CSV file"
     )
 
+    demo = commands.add_parser("demo", help="run a library demonstration")
+    demos = demo.add_subparsers(dest="demo", required=True)
+    demos.add_parser(
+        "rsa",
+        help="encrypt and decrypt one fixed message twice with RSA-OAEP",
+        description="Use a fresh RSA-2048 key and OAEP with SHA-256. Requires cryptography.",
+    )
+
     # Expand the example and strip only the legacy command prefix before parsing.
     argv = sys.argv[1:]
     if argv == ["trace"]:
@@ -76,6 +85,27 @@ def main() -> int:
     elif argv[:2] in (["trace", "pow"], ["bench", "pow"]):
         del argv[1]
     args = parser.parse_args(argv)
+
+    if args.command == "demo":
+        try:
+            result = run_rsa_demo()
+        except ImportError:
+            print(
+                "demo rsa requires the optional cryptography package. "
+                "Activate .venv and run python3 -m pip install -r requirements-rsa.txt "
+                "(see README).",
+                file=sys.stderr,
+            )
+            return 1
+        except ValueError:
+            print("RSA-OAEP round trip failed.", file=sys.stderr)
+            return 1
+
+        first, second = result.sizes
+        print(f"Ciphertexts differ: {'yes' if result.differ else 'no'}")
+        print(f"Ciphertext sizes: {first} bytes, {second} bytes")
+        print(f"Both recover the source: {'yes' if result.recovered else 'no'}")
+        return 0 if result.differ and first == second == 256 and result.recovered else 1
 
     if args.command == "bench":
         try:

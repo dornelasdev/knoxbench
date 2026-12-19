@@ -1,0 +1,71 @@
+import subprocess
+import sys
+import unittest
+from importlib.util import find_spec
+from pathlib import Path
+
+from knoxbench.rsa_demo import run_rsa_demo
+
+
+requires_crypto = unittest.skipUnless(
+    find_spec("cryptography") is not None, "optional cryptography package is absent"
+)
+
+
+def run_demo(*args, stdlib_only=False):
+    flags = ["-E", "-S"] if stdlib_only else []
+    return subprocess.run(
+        [sys.executable, *flags, "-m", "knoxbench", "demo", *args],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+    )
+
+
+class RsaDemoTests(unittest.TestCase):
+    @requires_crypto
+    def test_round_trip_at_190_bytes(self):
+        result = run_rsa_demo(b"x" * 190)
+        self.assertTrue(result.differ)
+        self.assertEqual(result.sizes, (256, 256))
+        self.assertTrue(result.recovered)
+
+    @requires_crypto
+    def test_library_rejects_191_bytes(self):
+        with self.assertRaises(ValueError):
+            run_rsa_demo(b"x" * 191)
+
+    @requires_crypto
+    def test_cli_prints_only_summary(self):
+        run = run_demo("rsa")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stderr, "")
+        self.assertEqual(
+            run.stdout,
+            "Ciphertexts differ: yes\n"
+            "Ciphertext sizes: 256 bytes, 256 bytes\n"
+            "Both recover the source: yes\n",
+        )
+
+    def test_missing_dependency(self):
+        run = run_demo("rsa", stdlib_only=True)
+        self.assertEqual(run.returncode, 1)
+        self.assertEqual(run.stdout, "")
+        self.assertIn("cryptography", run.stderr)
+        self.assertIn("python3 -m pip install -r requirements-rsa.txt", run.stderr)
+        self.assertNotIn("Traceback", run.stderr)
+
+    def test_help_without_dependency(self):
+        run = run_demo("rsa", "--help", stdlib_only=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("demo rsa", run.stdout)
+        self.assertIn("cryptography", run.stdout)
+
+    def test_demo_rejects_missing_subcommand_and_extra_input(self):
+        for args in [(), ("rsa", "message")]:
+            with self.subTest(args=args):
+                run = run_demo(*args)
+                self.assertEqual(run.returncode, 2)
+                self.assertEqual(run.stdout, "")
+                self.assertIn("error:", run.stderr)
+                self.assertNotIn("Traceback", run.stderr)

@@ -1,6 +1,6 @@
 # Knoxbench
 
-Run from the repository root with Python 3.9+ and the standard library.
+Run from the repository root. `trace` and `bench` need only Python 3.9+ and its standard library.
 Use only public toy numbers. The trace prints inputs and intermediate values.
 
 ```sh
@@ -60,4 +60,22 @@ The CSV records one row per batch with raw nanoseconds, ns/call, inputs,
 batch settings, Python, platform, processor and timer. Existing files are
 never overwritten.
 
-Run the correctness and CLI tests with `python3 -m unittest -v`.
+## Does encrypting the same message twice give the same ciphertext?
+
+The toy `pow` trace shows arithmetic. This optional demo uses the
+[`cryptography` RSA API](https://cryptography.io/en/stable/hazmat/primitives/asymmetric/rsa/#encryption)
+with a fresh in-memory RSA-2048 key (exponent 65537). OAEP uses fresh
+randomness for each encryption. Both ciphertexts decrypt to the same fixed bytes.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements-rsa.txt
+python3 -m knoxbench demo rsa
+```
+
+With SHA-256 for OAEP and MGF1, [RFC 8017 §7.1](https://www.rfc-editor.org/rfc/rfc8017.html#section-7.1)
+limits the message to `256 - 2 × 32 - 2 = 190` bytes. The library rejects 191 bytes.
+
+Run `python3 -m unittest -v` in the activated environment for all tests.
+Without `cryptography`, the tests that require it are skipped.
