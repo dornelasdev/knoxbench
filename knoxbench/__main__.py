@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .pow_bench import run_benchmark
+from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 
 
@@ -38,25 +38,44 @@ def print_trace(base: int, exponent: int, modulus: int, trace: PowTrace) -> None
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="python3 -m knoxbench",
-        description="Offline experiments with public toy inputs."
+        description="Offline experiments with public toy inputs.",
+        epilog="Try 'python3 -m knoxbench trace' or 'python3 -m knoxbench bench'.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    trace_command = commands.add_parser("trace", help="show reference arithmetic steps")
-    operations = trace_command.add_subparsers(required=True)
-    power = operations.add_parser("pow", help="trace modular exponentiation")
+    power = commands.add_parser(
+        "trace",
+        help=f"show the arithmetic steps for pow{WORKLOAD}",
+        usage="%(prog)s [-h] [base exponent modulus]",
+        description=f"Trace pow{WORKLOAD} by default, or supply all three integers.",
+        epilog="The longer form 'trace pow base exponent modulus' also works.",
+    )
     power.add_argument("base", type=int)
     power.add_argument("exponent", type=int, help="nonnegative integer")
     power.add_argument("modulus", type=int, help="positive integer")
 
-    bench = commands.add_parser("bench", help="measure ordinary execution time")
-    benchmarks = bench.add_subparsers(required=True)
-    bench_pow = benchmarks.add_parser("pow", help="time built-in pow(42, 163, 31243)")
-    bench_pow.add_argument("--repeat", type=int, default=20, help="batches (default 20)")
-    bench_pow.add_argument(
-        "--batch-size", type=int, default=1000, help="calls per batch (default 1000)"
+    bench_pow = commands.add_parser(
+        "bench",
+        help=f"time built-in pow{WORKLOAD}",
+        description=f"Time built-in pow{WORKLOAD}. Output goes to the console by default.",
+        epilog="The longer form 'bench pow' accepts the same options.",
     )
-    bench_pow.add_argument("--csv", type=Path, help="save samples to a new CSV file")
-    args = parser.parse_args()
+    bench_pow.add_argument(
+        "-r", "--repeat", type=int, default=20, help="batches (default 20)"
+    )
+    bench_pow.add_argument(
+        "-b", "--batch-size", type=int, default=1000, help="calls per batch (default 1000)"
+    )
+    bench_pow.add_argument(
+        "-o", "--csv", type=Path, metavar="FILE", help="save a new CSV file"
+    )
+
+    # Expand the example and strip only the legacy command prefix before parsing.
+    argv = sys.argv[1:]
+    if argv == ["trace"]:
+        argv.extend(map(str, WORKLOAD))
+    elif argv[:2] in (["trace", "pow"], ["bench", "pow"]):
+        del argv[1]
+    args = parser.parse_args(argv)
 
     if args.command == "bench":
         try:

@@ -50,16 +50,16 @@ class PowTraceTests(unittest.TestCase):
 
 
 class PowCliTests(unittest.TestCase):
-    def run_pow(self, *args):
+    def run_trace(self, *args):
         return subprocess.run(
-            [sys.executable, "-m", "knoxbench", "trace", "pow", *args],
+            [sys.executable, "-m", "knoxbench", "trace", *args],
             cwd=Path(__file__).resolve().parents[1],
             capture_output=True,
             text=True,
         )
 
     def test_example(self):
-        run = self.run_pow("42", "163", "31243")
+        run = self.run_trace()
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn("Reference trace", run.stdout)
         self.assertIn("0b10100011", run.stdout)
@@ -67,8 +67,19 @@ class PowCliTests(unittest.TestCase):
         self.assertIn("Squarings: 7\nMultiplications: 3\nReductions: 10", run.stdout)
         self.assertIn("Result: 9810\nCheck: matches Python pow (9810)", run.stdout)
 
+        for args in [("42", "163", "31243"), ("pow", "42", "163", "31243")]:
+            explicit = self.run_trace(*args)
+            self.assertEqual(explicit.returncode, 0, explicit.stderr)
+            self.assertEqual(explicit.stdout, run.stdout)
+
+    def test_trace_help(self):
+        run = self.run_trace("--help")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("[base exponent modulus]", run.stdout)
+        self.assertIn("pow(42, 163, 31243)", run.stdout)
+
     def test_initial_reduction_is_visible(self):
-        run = self.run_pow("-2", "1", "5")
+        run = self.run_trace("-2", "1", "5")
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn("-2 % 5 = 3", run.stdout)
         self.assertIn("Reductions: 1", run.stdout)
@@ -79,11 +90,14 @@ class PowCliTests(unittest.TestCase):
             (("2", "1", "0"), "modulus must be positive"),
             (("2", "1", "-3"), "modulus must be positive"),
             (("abc", "1", "5"), "base"),
+            (("2",), "exponent"),
             (("2", "1"), "modulus"),
+            (("pow", "2", "1"), "modulus"),
+            (("2", "1", "5", "6"), "unrecognized arguments"),
         ]
         for args, message in cases:
             with self.subTest(args=args):
-                run = self.run_pow(*args)
+                run = self.run_trace(*args)
                 self.assertEqual(run.returncode, 2)
                 self.assertIn(message, run.stderr)
                 self.assertNotIn("Traceback", run.stderr)

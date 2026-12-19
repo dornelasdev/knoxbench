@@ -32,7 +32,7 @@ class PowBenchmarkTests(unittest.TestCase):
 class PowBenchmarkCliTests(unittest.TestCase):
     def run_bench(self, *args):
         return subprocess.run(
-            [sys.executable, "-m", "knoxbench", "bench", "pow", *args],
+            [sys.executable, "-m", "knoxbench", "bench", *args],
             cwd=Path(__file__).resolve().parents[1],
             capture_output=True,
             text=True,
@@ -41,7 +41,7 @@ class PowBenchmarkCliTests(unittest.TestCase):
     def test_csv_and_summary(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "samples.csv"
-            run = self.run_bench("--repeat", "3", "--batch-size", "7", "--csv", path)
+            run = self.run_bench("-r", "3", "-b", "7", "-o", path)
             self.assertEqual(run.returncode, 0, run.stderr)
             with path.open(encoding="utf-8", newline="") as source:
                 reader = csv.DictReader(source)
@@ -73,11 +73,26 @@ class PowBenchmarkCliTests(unittest.TestCase):
         self.assertIn(f"Median absolute deviation: {mad:.3f} ns/call", run.stdout)
         self.assertNotIn("Reference trace", run.stdout)
 
+    def test_bench_help(self):
+        run = self.run_bench("--help")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        for flag in ("-r", "--repeat", "-b", "--batch-size", "-o", "--csv"):
+            self.assertIn(flag, run.stdout)
+
     def test_console_only(self):
-        run = self.run_bench("--repeat", "1", "--batch-size", "1")
+        run = self.run_bench()
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn("Built-in pow(42, 163, 31243)", run.stdout)
+        self.assertIn("Batches: 20  Calls per batch: 1000", run.stdout)
         self.assertNotIn("CSV:", run.stdout)
+
+    def test_legacy_long_options(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "samples.csv"
+            run = self.run_bench("pow", "--repeat", "1", "--batch-size", "5", "--csv", path)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn("Batches: 1  Calls per batch: 5", run.stdout)
+            self.assertTrue(path.is_file())
 
     def test_invalid_arguments_do_not_create_csv(self):
         with TemporaryDirectory() as directory:
@@ -85,7 +100,7 @@ class PowBenchmarkCliTests(unittest.TestCase):
             for args in [
                 ("--repeat", "0"), ("--repeat", "-2"), ("--repeat", "abc"),
                 ("--batch-size", "0"), ("--batch-size", "-1"), ("--batch-size", "1.5"),
-                ("2", "3", "5"),
+                ("-r", "0"), ("-b", "-1"), ("2", "3", "5"),
             ]:
                 with self.subTest(args=args):
                     run = self.run_bench(*args, "--csv", path)
