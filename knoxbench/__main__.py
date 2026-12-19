@@ -4,6 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from .aes_gcm_demo import run_aes_gcm_demo
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 from .rsa_demo import run_rsa_demo
@@ -34,6 +35,24 @@ def print_trace(base: int, exponent: int, modulus: int, trace: PowTrace) -> None
     print(f"Multiplications: {trace.multiplications}")
     print(f"Reductions: {trace.reductions}")
     print(f"Result: {trace.result}")
+
+
+def show_rsa_demo() -> int:
+    result = run_rsa_demo()
+    first, second = result.sizes
+    print(f"Ciphertexts differ: {'yes' if result.differ else 'no'}")
+    print(f"Ciphertext sizes: {first} bytes, {second} bytes")
+    print(f"Both recover the source: {'yes' if result.recovered else 'no'}")
+    return 0 if result.differ and first == second == 256 and result.recovered else 1
+
+
+def show_aes_gcm_demo() -> int:
+    result = run_aes_gcm_demo()
+    print(f"Nonce: {result.nonce_size} bytes  Tag: {result.tag_size} bytes")
+    print(f"Round trip: {'yes' if result.recovered else 'no'}")
+    print(f"Modified ciphertext rejected: {'yes' if result.ciphertext_rejected else 'no'}")
+    print(f"Modified tag rejected: {'yes' if result.tag_rejected else 'no'}")
+    return 0 if result.passed else 1
 
 
 def main() -> int:
@@ -76,7 +95,12 @@ def main() -> int:
         "rsa",
         help="encrypt and decrypt one fixed message twice with RSA-OAEP",
         description="Use a fresh RSA-2048 key and OAEP with SHA-256. Requires cryptography.",
-    )
+    ).set_defaults(show=show_rsa_demo, algorithm="RSA-OAEP")
+    demos.add_parser(
+        "aes-gcm",
+        help="check an AES-GCM round trip and rejection of modified data",
+        description="Use a fresh AES-256 key and a 12-byte nonce. Requires cryptography.",
+    ).set_defaults(show=show_aes_gcm_demo, algorithm="AES-GCM")
 
     # Expand the example and strip only the legacy command prefix before parsing.
     argv = sys.argv[1:]
@@ -88,23 +112,17 @@ def main() -> int:
 
     if args.command == "demo":
         try:
-            result = run_rsa_demo()
+            return args.show()
         except ImportError:
             print(
-                "demo rsa requires Python 3.9.2+ and the optional cryptography package.\n"
-                "Try 'uv run --extra rsa python -m knoxbench demo rsa'.",
+                f"demo {args.demo} requires Python 3.9.2+ and the optional cryptography package.\n"
+                f"Try 'uv run --extra {args.demo} python -m knoxbench demo {args.demo}'.",
                 file=sys.stderr,
             )
             return 1
         except ValueError:
-            print("RSA-OAEP round trip failed.", file=sys.stderr)
+            print(f"{args.algorithm} round trip failed.", file=sys.stderr)
             return 1
-
-        first, second = result.sizes
-        print(f"Ciphertexts differ: {'yes' if result.differ else 'no'}")
-        print(f"Ciphertext sizes: {first} bytes, {second} bytes")
-        print(f"Both recover the source: {'yes' if result.recovered else 'no'}")
-        return 0 if result.differ and first == second == 256 and result.recovered else 1
 
     if args.command == "bench":
         try:

@@ -78,14 +78,29 @@ uv run --extra rsa python -m knoxbench demo rsa
 With SHA-256 for OAEP and MGF1, [RFC 8017 §7.1](https://www.rfc-editor.org/rfc/rfc8017.html#section-7.1)
 limits the message to `256 - 2 × 32 - 2 = 190` bytes. The library rejects 191 bytes.
 
+## Does AES-GCM return plaintext if the ciphertext or tag changes?
+
+```sh
+uv run --extra aes-gcm python -m knoxbench demo aes-gcm
+```
+
+The demo encrypts a fixed synthetic message once with a fresh in-memory
+AES-256 key and a random 12-byte nonce. It checks that the original decrypts,
+then changes one ciphertext byte and one tag byte in separate copies.
+The [`AESGCM` API](https://cryptography.io/en/stable/hazmat/primitives/aead/#cryptography.hazmat.primitives.ciphers.aead.AESGCM)
+appends a 16-byte tag. Both changed copies must raise `InvalidTag` without
+returning plaintext. Only sizes and check results are printed.
+
+The `aes-gcm` extra uses the same Python minimum and `cryptography` pin as `rsa`.
+
 ## Verify the setup
 
 Check the lockfile, sync the project environment and run the full suite.
 
 ```sh
 uv lock --check
-uv sync --locked --extra rsa
-uv run --locked --extra rsa python -m unittest -v
+uv sync --locked --extra rsa --extra aes-gcm
+uv run --locked --extra rsa --extra aes-gcm python -m unittest -v
 ```
 
 Without `cryptography`, only the tests that require it are skipped.

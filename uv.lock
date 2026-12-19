@@ -303,13 +303,19 @@ version = "0.0.0"
 source = { virtual = "." }
 
 [package.optional-dependencies]
+aes-gcm = [
+    { name = "cryptography", marker = "python_full_version >= '3.9.2'" },
+]
 rsa = [
     { name = "cryptography", marker = "python_full_version >= '3.9.2'" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'rsa'", specifier = "==51.0.1" }]
-provides-extras = ["rsa"]
+requires-dist = [
+    { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'aes-gcm'", specifier = "==51.0.1" },
+    { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'rsa'", specifier = "==51.0.1" },
+]
+provides-extras = ["rsa", "aes-gcm"]
 
 [[package]]
 name = "pycparser"
