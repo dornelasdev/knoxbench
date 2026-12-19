@@ -107,14 +107,25 @@ returning plaintext. Only sizes and check results are printed.
 
 The `aes-gcm` extra uses the same Python minimum and `cryptography` pin as `rsa`.
 
+## Does the same signature verify after a message changes?
+
+```sh
+uv run --extra ed25519 python -m knoxbench demo ed25519
+```
+
+The [Ed25519 demo](https://cryptography.io/en/stable/hazmat/primitives/asymmetric/ed25519/)
+signs a fixed synthetic message with a fresh in-memory key. The public key
+verifies the original. Appending one byte makes verification of the same
+signature raise `InvalidSignature`. The CLI prints only the two outcomes.
+
 ## Verify the setup
 
 Check the lockfile, sync the project environment and run the full suite.
 
 ```sh
 uv lock --check
-uv sync --locked --extra rsa --extra aes-gcm
-uv run --locked --extra rsa --extra aes-gcm python -m unittest -v
+uv sync --locked --all-extras
+uv run --locked --all-extras python -m unittest -v
 ```
 
 Without `cryptography`, only the tests that require it are skipped.

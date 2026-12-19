@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .aes_gcm_demo import run_aes_gcm_demo
 from .digest import sha256_file
+from .ed25519_demo import run_ed25519_demo
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 from .rsa_demo import run_rsa_demo
@@ -55,6 +56,13 @@ def show_aes_gcm_demo() -> int:
     print(f"Modified ciphertext rejected: {'yes' if result.ciphertext_rejected else 'no'}")
     print(f"Modified tag rejected: {'yes' if result.tag_rejected else 'no'}")
     return 0 if result.passed else 1
+
+
+def show_ed25519_demo() -> int:
+    result = run_ed25519_demo()
+    print(f"Original message verified: {'yes' if result.original_verified else 'no'}")
+    print(f"Modified message rejected: {'yes' if result.modified_rejected else 'no'}")
+    return 0 if result.original_verified and result.modified_rejected else 1
 
 
 def sha256_hex(value: str) -> str:
@@ -117,6 +125,11 @@ def main() -> int:
         help="check an AES-GCM round trip and rejection of modified data",
         description="Use a fresh AES-256 key and a 12-byte nonce. Requires cryptography.",
     ).set_defaults(show=show_aes_gcm_demo, algorithm="AES-GCM")
+    demos.add_parser(
+        "ed25519",
+        help="verify a signature against the original and a modified message",
+        description="Sign a fixed message with a fresh Ed25519 key. Requires cryptography.",
+    ).set_defaults(show=show_ed25519_demo, algorithm="Ed25519")
 
     # Expand the example and strip only the legacy command prefix before parsing.
     argv = sys.argv[1:]
