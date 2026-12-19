@@ -1,0 +1,8 @@
+[project]
+name = "knoxbench"
+version = "0.0.0"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+rsa = ["cryptography==51.0.1; python_full_version >= '3.9.2'"]

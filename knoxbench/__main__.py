@@ -91,9 +91,8 @@ def main() -> int:
             result = run_rsa_demo()
         except ImportError:
             print(
-                "demo rsa requires the optional cryptography package. "
-                "Activate .venv and run python3 -m pip install -r requirements-rsa.txt "
-                "(see README).",
+                "demo rsa requires Python 3.9.2+ and the optional cryptography package.\n"
+                "Try 'uv run --extra rsa python -m knoxbench demo rsa'.",
                 file=sys.stderr,
             )
             return 1

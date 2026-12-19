@@ -1,17 +1,19 @@
 # Knoxbench
 
-Run from the repository root. `trace` and `bench` need only Python 3.9+ and its standard library.
+Run these commands with uv from the repository root. Both use only the
+Python 3.9+ standard library. You can also run them with `python3 -m knoxbench` directly.
+
 Use only public toy numbers. The trace prints inputs and intermediate values.
 
 ```sh
-python3 -m knoxbench trace
-python3 -m knoxbench bench
+uv run python -m knoxbench trace
+uv run python -m knoxbench bench
 ```
 
 ## Which arithmetic steps produce `pow(42, 163, 31243)`?
 
 `trace` runs this example by default. To specify inputs, supply all three
-integers with `python3 -m knoxbench trace 42 163 31243`. The longer form
+integers with `uv run python -m knoxbench trace 42 163 31243`. The longer form
 `trace pow 42 163 31243` also works.
 
 The reference algorithm reads `10100011` from left to right. The leading
@@ -40,7 +42,7 @@ counts only when the starting value is outside `[0, modulus)`.
 a file. To save samples, choose a new filename.
 
 ```sh
-python3 -m knoxbench bench -o run.csv
+uv run python -m knoxbench bench -o run.csv
 ```
 
 Use `-r` or `--repeat` for batches, `-b` or `--batch-size` for calls per
@@ -67,15 +69,23 @@ The toy `pow` trace shows arithmetic. This optional demo uses the
 with a fresh in-memory RSA-2048 key (exponent 65537). OAEP uses fresh
 randomness for each encryption. Both ciphertexts decrypt to the same fixed bytes.
 
+The `rsa` extra requires Python 3.9.2+ and pins `cryptography` to 51.0.1.
+
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r requirements-rsa.txt
-python3 -m knoxbench demo rsa
+uv run --extra rsa python -m knoxbench demo rsa
 ```
 
 With SHA-256 for OAEP and MGF1, [RFC 8017 §7.1](https://www.rfc-editor.org/rfc/rfc8017.html#section-7.1)
 limits the message to `256 - 2 × 32 - 2 = 190` bytes. The library rejects 191 bytes.
 
-Run `python3 -m unittest -v` in the activated environment for all tests.
-Without `cryptography`, the tests that require it are skipped.
+## Verify the setup
+
+Check the lockfile, sync the project environment and run the full suite.
+
+```sh
+uv lock --check
+uv sync --locked --extra rsa
+uv run --locked --extra rsa python -m unittest -v
+```
+
+Without `cryptography`, only the tests that require it are skipped.

@@ -52,7 +52,7 @@ class RsaDemoTests(unittest.TestCase):
         self.assertEqual(run.returncode, 1)
         self.assertEqual(run.stdout, "")
         self.assertIn("cryptography", run.stderr)
-        self.assertIn("python3 -m pip install -r requirements-rsa.txt", run.stderr)
+        self.assertIn("uv run --extra rsa python -m knoxbench demo rsa", run.stderr)
         self.assertNotIn("Traceback", run.stderr)
 
     def test_help_without_dependency(self):
