@@ -12,6 +12,7 @@ from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 from .rsa_demo import run_rsa_demo
 from .ssh_fingerprint import run_ssh_fingerprint_demo
+from .ssh_public_key import run_ssh_public_key_demo
 from .ssh_trust import Decision, run_ssh_trust_demo
 from .x25519_demo import run_x25519_demo
 
@@ -87,6 +88,26 @@ def show_ssh_fingerprint_demo() -> int:
     print(f"SSH public key blob: {result.blob_size} bytes")
     print(f"Fingerprint: {result.fingerprint}")
     print("Compare the fingerprint with a trusted reference.")
+    return 0
+
+
+def show_ssh_public_key_demo() -> int:
+    try:
+        result = run_ssh_public_key_demo()
+    except (OSError, ValueError) as error:
+        print(f"SSH fixture error: {error}", file=sys.stderr)
+        return 1
+
+    blob = result.blob
+    print("RFC 8032 test 1 (test only): 32-byte seed -> Ed25519 via cryptography")
+    print(f"Raw public key ({len(result.raw)} bytes): {result.raw.hex()}")
+    print(f"OpenSSH blob ({len(blob)} bytes, lengths in hex):")
+    print(
+        f"  {blob[:4].hex()} | {blob[4:15].decode('ascii')} | "
+        f"{blob[15:19].hex()} | raw public key [19:51]"
+    )
+    print("Checks: RFC public key and bundled SSH host key match")
+    print(f"Fingerprint: {result.fingerprint}")
     return 0
 
 
@@ -189,6 +210,11 @@ def main() -> int:
         help="compare matching, unknown and changed SSH host keys offline",
         description="Check fictional hosts against bundled public keys. Requires cryptography.",
     ).set_defaults(show=show_ssh_trust_demo, algorithm="SSH host trust")
+    demos.add_parser(
+        "ssh-public-key",
+        help="follow an RFC test seed to an Ed25519 SSH public key and fingerprint",
+        description="Use only RFC 8032 test 1 offline. Requires cryptography.",
+    ).set_defaults(show=show_ssh_public_key_demo, algorithm="SSH public key")
 
     # Expand the example and strip only the legacy command prefix before parsing.
     argv = sys.argv[1:]

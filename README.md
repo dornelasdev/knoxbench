@@ -133,6 +133,34 @@ whether the 32-byte keys match without printing either key.
 Key agreement alone cannot authenticate the peers. This in-memory demo
 does not implement SSH.
 
+## How does an Ed25519 seed become an SSH public key?
+
+```sh
+uv run --offline --extra ssh-public-key python -m knoxbench demo ssh-public-key
+```
+
+**Test only.** The 32-byte seed in [RFC 8032 §7.1, test 1](https://www.rfc-editor.org/rfc/rfc8032#section-7.1)
+is public. Never use it for an identity. The demo accepts no inputs and needs
+the pinned `cryptography` package installed or cached by uv.
+
+1. [Ed25519 in `cryptography`](https://cryptography.io/en/stable/hazmat/primitives/asymmetric/ed25519/)
+   derives the public key. As [RFC 8032 §5.1.5](https://www.rfc-editor.org/rfc/rfc8032#section-5.1.5)
+   describes, Ed25519 expands the seed with SHA-512 and uses a value from
+   that expansion to multiply a fixed base point. The resulting point
+   encodes to 32 public bytes. Knoxbench checks those bytes against the RFC.
+2. The library serializes the key in OpenSSH format. Knoxbench checks it
+   against the bundled host key and decodes the Base64 field. The binary
+   blob contains two strings, each prefixed by a four-byte big-endian length.
+
+   ```text
+   0000000b | ssh-ed25519 | 00000020 | raw public key
+    4 bytes      11 bytes    4 bytes      32 bytes
+   ```
+
+   The public key starts at offset 19 and fills the rest of the 51-byte blob.
+3. SHA-256 hashes the whole blob. OpenSSH displays the 32-byte digest in
+   unpadded Base64. Compare the `SHA256:` line with both commands below.
+
 ## What does an SSH host fingerprint identify?
 
 ```sh

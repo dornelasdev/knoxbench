@@ -315,6 +315,9 @@ rsa = [
 ssh-fingerprint = [
     { name = "cryptography", marker = "python_full_version >= '3.9.2'" },
 ]
+ssh-public-key = [
+    { name = "cryptography", marker = "python_full_version >= '3.9.2'" },
+]
 ssh-trust = [
     { name = "cryptography", marker = "python_full_version >= '3.9.2'" },
 ]
@@ -328,10 +331,11 @@ requires-dist = [
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'ed25519'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'rsa'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'ssh-fingerprint'", specifier = "==51.0.1" },
+    { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'ssh-public-key'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'ssh-trust'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'x25519'", specifier = "==51.0.1" },
 ]
-provides-extras = ["rsa", "aes-gcm", "ed25519", "x25519", "ssh-fingerprint", "ssh-trust"]
+provides-extras = ["rsa", "aes-gcm", "ed25519", "x25519", "ssh-fingerprint", "ssh-trust", "ssh-public-key"]
 
 [[package]]
 name = "pycparser"
