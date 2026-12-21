@@ -155,6 +155,25 @@ In mi-term, compare the full fingerprint with an independently trusted
 reference for that host, such as one supplied by its administrator. Agreement
 between these two commands checks the calculation only.
 
+## When does an SSH host key match?
+
+```sh
+uv run --offline --extra ssh-trust python -m knoxbench demo ssh-trust
+```
+
+The demo compares each presented fingerprint with a fixed reference for
+the exact fictional hostname. Only `build.invalid` has a trusted reference.
+
+| State | Example | Decision |
+| --- | --- | --- |
+| MATCH | `build.invalid` presents its trusted key. | Continue. |
+| UNKNOWN | `new.invalid` presents the same key. | Pause and verify it against an independent, trusted reference. Never auto-accept. |
+| CHANGED | `build.invalid` presents a different key. | Stop. Keep the saved reference and do not bypass the mismatch. |
+
+The two bundled Ed25519 public keys come from RFC 8032 §7.1, tests 1 and 2.
+This policy example makes no connection, parses no `known_hosts` file and
+saves no changes. Exit status `0` means all three decisions were demonstrated.
+
 ## Verify the setup
 
 Check the lockfile, sync the project environment and run the full suite.

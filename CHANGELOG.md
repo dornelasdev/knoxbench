@@ -6,3 +6,4 @@
 - Run `uv run --extra ed25519 python -m knoxbench demo ed25519` to see an Ed25519 signature verify for the original message and fail after a one-byte change.
 - Run `uv run --extra x25519 python -m knoxbench demo x25519` to check that two local peers derive matching keys with X25519 and HKDF-SHA256. Peer identities remain unauthenticated.
 - Compare the synthetic Ed25519 host key fingerprint with OpenSSH using the [offline SSH demo](README.md#what-does-an-ssh-host-fingerprint-identify).
+- Run the [offline SSH host trust demo](README.md#when-does-an-ssh-host-key-match) to compare a trusted match, an unknown host and a changed key using bundled public fixtures.
