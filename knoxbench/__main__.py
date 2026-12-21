@@ -11,6 +11,7 @@ from .ed25519_demo import run_ed25519_demo
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 from .rsa_demo import run_rsa_demo
+from .ssh_fingerprint import run_ssh_fingerprint_demo
 from .x25519_demo import run_x25519_demo
 
 
@@ -72,6 +73,20 @@ def show_x25519_demo() -> int:
     print(f"Derived keys match: {'yes' if result.keys_match else 'no'}")
     print("Peer authentication: none")
     return 0 if result.key_size == 32 and result.keys_match else 1
+
+
+def show_ssh_fingerprint_demo() -> int:
+    try:
+        result = run_ssh_fingerprint_demo()
+    except (OSError, ValueError) as error:
+        print(f"SSH fixture error: {error}", file=sys.stderr)
+        return 1
+
+    print("Synthetic host key: ssh-ed25519")
+    print(f"SSH public key blob: {result.blob_size} bytes")
+    print(f"Fingerprint: {result.fingerprint}")
+    print("Compare the fingerprint with a trusted reference.")
+    return 0
 
 
 def sha256_hex(value: str) -> str:
@@ -144,6 +159,11 @@ def main() -> int:
         help="compare two locally derived keys using X25519 and HKDF",
         description="Derive matching keys without peer authentication. Requires cryptography.",
     ).set_defaults(show=show_x25519_demo, algorithm="X25519")
+    demos.add_parser(
+        "ssh-fingerprint",
+        help="show the OpenSSH SHA-256 fingerprint of a synthetic host key",
+        description="Read only the bundled Ed25519 public key offline. Requires cryptography.",
+    ).set_defaults(show=show_ssh_fingerprint_demo, algorithm="SSH fingerprint")
 
     # Expand the example and strip only the legacy command prefix before parsing.
     argv = sys.argv[1:]

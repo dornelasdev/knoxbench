@@ -133,6 +133,28 @@ whether the 32-byte keys match without printing either key.
 Key agreement alone cannot authenticate the peers. This in-memory demo
 does not implement SSH.
 
+## What does an SSH host fingerprint identify?
+
+```sh
+uv run --offline --extra ssh-fingerprint python -m knoxbench demo ssh-fingerprint
+ssh-keygen -lf knoxbench/fixtures/synthetic_host_ed25519.pub
+```
+
+The offline command needs the existing `cryptography` pin installed or cached
+by uv. Compare the two `SHA256:` values. Both commands use the bundled synthetic
+host key, built from the public bytes of RFC 8032 §7.1, test 1. The demo
+accepts no key path or hostname and makes no connection.
+
+The [OpenSSH fingerprint](https://cryptography.io/en/stable/hazmat/primitives/asymmetric/serialization/#cryptography.hazmat.primitives.serialization.ssh_key_fingerprint)
+hashes the 51-byte binary SSH public key blob. It contains two length-prefixed
+fields, the `ssh-ed25519` algorithm name and the 32-byte public key. The text
+label, Base64 formatting and comment are excluded. OpenSSH displays the
+SHA-256 digest in unpadded Base64.
+
+In mi-term, compare the full fingerprint with an independently trusted
+reference for that host, such as one supplied by its administrator. Agreement
+between these two commands checks the calculation only.
+
 ## Verify the setup
 
 Check the lockfile, sync the project environment and run the full suite.
