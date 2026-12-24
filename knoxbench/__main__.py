@@ -17,6 +17,7 @@ from .pbkdf2_demo import run_pbkdf2_demo
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 from .rsa_demo import run_rsa_demo, run_rsa_pss_demo
+from .sha256_padding import run_sha256_padding_demo
 from .signed_artifact import ArtifactCheck, run_signed_artifact_demo
 from .ssh_client_auth import run_ssh_client_auth_demo
 from .ssh_fingerprint import run_ssh_fingerprint_demo
@@ -153,6 +154,19 @@ def show_ml_dsa_demo() -> int:
     print(f"Original message verified: {'yes' if result.original_verified else 'no'}")
     print(f"Altered message rejected: {'yes' if result.altered_rejected else 'no'}")
     return 0 if result.passed else 1
+
+
+def show_sha256_padding_demo() -> int:
+    rows, digest = run_sha256_padding_demo()
+    print("SHA-256 reference padding in 64-byte blocks. No hashlib internals traced.")
+    print("Input    Bytes  Bits  Marker  Zero bytes  Length (hex, BE)  Blocks")
+    for row in rows:
+        print(
+            f"{row.label:<8} {row.byte_count:>5}  {row.bit_count:>4}    0x80  "
+            f"{row.zero_bytes:>10}  {row.length_field.hex()}  {row.blocks:>6}"
+        )
+    print(f'hashlib SHA-256("abc"): {digest}')
+    return 0
 
 
 def show_signed_artifact_demo() -> int:
@@ -357,6 +371,11 @@ def main() -> int:
     demos.add_parser("list", help="list runnable offline demos by purpose").set_defaults(
         show=show_list
     )
+    add_demo(
+        "sha256-padding", "Bytes and formats", stdlib=True,
+        help="see when SHA-256 padding needs a second block",
+        description="Show reference padding sizes for fixed inputs. hashlib computes the digest.",
+    ).set_defaults(show=show_sha256_padding_demo, algorithm="SHA-256 padding")
     add_demo(
         "rsa", "Encryption",
         help="encrypt and decrypt one fixed message twice with RSA-OAEP",

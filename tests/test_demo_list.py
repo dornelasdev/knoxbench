@@ -27,7 +27,7 @@ class DemoListTests(unittest.TestCase):
         commands = [line.strip() for line in run.stdout.splitlines() if line.startswith("  ")]
         expected = []
         for name in names - {"list"}:
-            extra = "" if name in ("hmac-sha256", "pbkdf2") else f" --extra {name}"
+            extra = "" if name in ("hmac-sha256", "pbkdf2", "sha256-padding") else f" --extra {name}"
             expected.append(f"uv run --offline{extra} python -m knoxbench demo {name}")
         self.assertCountEqual(commands, expected)
 

@@ -1,15 +1,8 @@
 # Knoxbench
 
-Run these commands with uv from the repository root. `trace`, `bench`,
-`digest`, `demo hmac-sha256` and `demo pbkdf2` need only the Python 3.9+
-standard library. You can also run them with `python3 -m knoxbench` directly.
-
-Use public toy numbers for the trace. It prints inputs and intermediate values.
-
-```sh
-uv run python -m knoxbench trace
-uv run python -m knoxbench bench
-```
+Run commands from the repository root. Start with the catalog or jump to
+a question below. Use only public toy numbers for the arithmetic trace,
+which prints inputs and intermediate values.
 
 ## Which demo should I run?
 
@@ -17,11 +10,25 @@ uv run python -m knoxbench bench
 uv run --offline python -m knoxbench demo list
 ```
 
-Copy a command under the purpose that interests you. The list runs with
-the standard library. Commands with `--extra` use the pinned `cryptography`
-package, which must already be installed or cached for offline use.
+Copy a command under the purpose that interests you. Commands without
+`--extra` use the Python 3.9+ standard library and also work directly with
+`python3 -m knoxbench`. For offline use, commands with `--extra` require
+the pinned `cryptography` package to be installed or cached by uv.
+
+| Explore | Start here |
+| --- | --- |
+| Bytes and formats | [SHA-256 padding](#how-does-sha-256-padding-cross-a-block-boundary) |
+| Arithmetic and runtime | [Power trace](#which-arithmetic-steps-produce-pow42-163-31243) · [Hash batches](#how-long-does-each-hash-take-on-the-same-public-payload) |
+| Integrity | [File digest](#does-this-file-match-a-trusted-sha-256-digest) · [Signed artifact](#can-a-changed-artifact-match-a-digest-and-still-fail-verification) |
+| Keys and encryption | [Key agreement](#can-two-peers-derive-the-same-key-independently) · [AES-GCM](#does-aes-gcm-return-plaintext-if-the-ciphertext-or-tag-changes) |
+| Identity and trust | [Certificates](#can-an-expired-certificate-still-have-a-valid-signature) · [SSH host keys](#when-does-an-ssh-host-key-match) |
+| Environment | [Verify the setup](#verify-the-setup) |
 
 ## Which arithmetic steps produce `pow(42, 163, 31243)`?
+
+```sh
+uv run python -m knoxbench trace
+```
 
 `trace` runs this example by default. To specify inputs, supply all three
 integers with `uv run python -m knoxbench trace 42 163 31243`. The longer form
@@ -49,12 +56,12 @@ counts only when the starting value is outside `[0, modulus)`.
 
 ## How long does Python's built-in `pow(42, 163, 31243)` take here?
 
-`bench` runs 20 batches of 1,000 calls and prints a summary without writing
-a file. To save samples, choose a new filename.
-
 ```sh
-uv run python -m knoxbench bench -o run.csv
+uv run python -m knoxbench bench
 ```
+
+`bench` runs 20 batches of 1,000 calls and prints a summary without writing
+a file. To save samples, add `-o run.csv` with a new filename.
 
 Use `-r` or `--repeat` for batches, `-b` or `--batch-size` for calls per
 batch and `-o` or `--csv` for the output path. Both counts must be positive.
@@ -88,6 +95,20 @@ in nanoseconds per call. Results describe this run only.
 Use the same `-r` and `-b` settings as `bench pow`. Add `-o hash.csv` for a
 new file with one row per algorithm per batch. Only workload settings,
 algorithm names, timer and measurements are recorded.
+
+## How does SHA-256 padding cross a block boundary?
+
+```sh
+uv run --offline python -m knoxbench demo sha256-padding
+```
+
+For these whole-byte examples, count one `0x80` byte, enough zero bytes
+to fill the gap, then eight bytes for the original bit count in big-endian
+order (BE). At 55 input bytes, all three parts fit in one 64-byte block.
+At 56, they need two blocks.
+
+The table illustrates the padding rules. It does not trace `hashlib`.
+The digest comes from passing the original `abc` directly to `hashlib.sha256`.
 
 ## Does this file match a trusted SHA-256 digest?
 
