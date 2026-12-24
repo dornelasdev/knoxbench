@@ -70,11 +70,23 @@ uv run python -m knoxbench digest tests/fixtures/abc.txt
 uv run python -m knoxbench digest tests/fixtures/abc.txt --verify ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
 ```
 
-`digest` reads one local file in chunks and prints its SHA-256 in hexadecimal.
+By default, `digest` reads one local file in chunks and prints its SHA-256 in hex.
 The fixture contains just the three bytes `abc`. With `--verify`, exit status
 `0` means match, `1` means mismatch and `2` means invalid input or a file error.
 Authenticity depends on getting the expected digest from a trusted source.
 Use a dedicated password hashing tool for passwords.
+
+## Does SHA3-256 produce the same digest for `abc`?
+
+```sh
+uv run --offline python -m knoxbench digest --algorithm sha3-256 tests/fixtures/abc.txt
+```
+
+The same three bytes produce a different 32-byte digest with SHA3-256.
+The expected result is
+`3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532`.
+Use `--verify HEX` with the algorithm that produced your reference.
+Omitting `--algorithm` keeps SHA-256 as the default.
 
 ## What does a shared key add to a SHA-256 digest?
 

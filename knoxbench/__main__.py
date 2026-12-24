@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from .aes_gcm_demo import run_aes_gcm_demo
-from .digest import sha256_file
+from .digest import ALGORITHMS, digest_file
 from .ed25519_demo import run_ed25519_demo
 from .hmac_demo import run_hmac_demo
 from .pow_bench import WORKLOAD, run_benchmark
@@ -177,9 +177,9 @@ def show_ssh_session_keys_demo() -> int:
     return 0 if result.passed else 1
 
 
-def sha256_hex(value: str) -> str:
+def digest_hex(value: str) -> str:
     if not re.fullmatch(r"[0-9a-fA-F]{64}", value):
-        raise argparse.ArgumentTypeError("expected 64 hexadecimal digits for SHA-256")
+        raise argparse.ArgumentTypeError("expected 64 hexadecimal digits")
     return value.lower()
 
 
@@ -219,11 +219,15 @@ def main() -> int:
 
     digest = commands.add_parser(
         "digest",
-        help="compute or verify a file's SHA-256 digest",
+        help="compute or verify a file's SHA-256 or SHA3-256 digest",
         description="Read a local file in chunks. Verification needs a trusted digest.",
     )
     digest.add_argument("file", type=Path, help="path to a regular file")
-    digest.add_argument("--verify", type=sha256_hex, metavar="HEX", help="expected SHA-256 digest")
+    digest.add_argument(
+        "--algorithm", choices=ALGORITHMS, default="sha256",
+        help="digest algorithm (default sha256)",
+    )
+    digest.add_argument("--verify", type=digest_hex, metavar="HEX", help="expected digest")
 
     demo = commands.add_parser("demo", help="run a library demonstration")
     demos = demo.add_subparsers(dest="demo", required=True)
@@ -294,7 +298,7 @@ def main() -> int:
 
     if args.command == "digest":
         try:
-            actual = sha256_file(args.file)
+            actual = digest_file(args.file, args.algorithm)
         except (OSError, ValueError) as error:
             digest.error(str(error))
 
@@ -302,7 +306,8 @@ def main() -> int:
             print(actual)
             return 0
         matches = actual == args.verify
-        print("SHA-256 match" if matches else "SHA-256 mismatch")
+        name = "SHA-256" if args.algorithm == "sha256" else "SHA3-256"
+        print(f"{name} {'match' if matches else 'mismatch'}")
         return 0 if matches else 1
 
     if args.command == "demo":
