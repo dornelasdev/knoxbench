@@ -17,7 +17,7 @@ the pinned `cryptography` package to be installed or cached by uv.
 
 | Explore | Start here |
 | --- | --- |
-| Bytes and formats | [SHA-256 padding](#how-does-sha-256-padding-cross-a-block-boundary) · [Key formats](#why-does-one-public-key-have-three-sizes) |
+| Bytes and formats | [SHA-256 padding](#how-does-sha-256-padding-cross-a-block-boundary) · [Key formats](#why-does-one-public-key-have-three-sizes) · [AEAD layout](#which-bytes-does-aes-gcm-return) |
 | Arithmetic and runtime | [Power trace](#which-arithmetic-steps-produce-pow42-163-31243) · [Hash batches](#how-long-does-each-hash-take-on-the-same-public-payload) |
 | Integrity | [File digest](#does-this-file-match-a-trusted-sha-256-digest) · [Signed artifact](#can-a-changed-artifact-match-a-digest-and-still-fail-verification) |
 | Keys and encryption | [Key agreement](#can-two-peers-derive-the-same-key-independently) · [AES-GCM](#does-aes-gcm-return-plaintext-if-the-ciphertext-or-tag-changes) |
@@ -203,6 +203,21 @@ appends a 16-byte tag. Both changed copies must raise `InvalidTag` without
 returning plaintext. Only sizes and check results are printed.
 
 The `aes-gcm` extra uses the same Python minimum and `cryptography` pin as `rsa`.
+
+## Which bytes does AES-GCM return?
+
+```sh
+uv run --offline --extra aead-layout python -m knoxbench demo aead-layout
+```
+
+The demo uses a temporary AES-256 key and a fresh 12-byte nonce. The nonce
+must be unique for that key. The 8 bytes of additional authenticated data
+(AAD) remain public. Both are separate inputs to encryption and decryption.
+
+For a 14-byte message, `AESGCM.encrypt()` returns 14 ciphertext bytes followed
+by a 16-byte authentication tag. Decryption checks the intact output and
+the AAD. Changing only the AAD causes `InvalidTag`. The offsets describe the
+library's return value, with no file or network format implied.
 
 ## Can a public header stay readable and still be authenticated?
 

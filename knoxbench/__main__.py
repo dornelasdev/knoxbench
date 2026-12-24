@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-from .aes_gcm_demo import run_aes_gcm_demo
+from .aes_gcm_demo import run_aead_layout_demo, run_aes_gcm_demo
 from .chacha20_demo import run_chacha20_demo
 from .digest import ALGORITHMS, digest_file
 from .ed25519_demo import run_ed25519_demo
@@ -78,6 +78,21 @@ def show_aes_gcm_demo() -> int:
     print(f"Round trip: {'yes' if result.recovered else 'no'}")
     print(f"Modified ciphertext rejected: {'yes' if result.ciphertext_rejected else 'no'}")
     print(f"Modified tag rejected: {'yes' if result.tag_rejected else 'no'}")
+    return 0 if result.passed else 1
+
+
+def show_aead_layout_demo() -> int:
+    result = run_aead_layout_demo()
+    split = result.ciphertext_size
+    total = split + result.tag_size
+    print(f"Nonce: {result.nonce_size} bytes (unique per key)")
+    print(f"AAD: {result.aad_size} bytes (public, authenticated)")
+    print(f"Plaintext: {result.plaintext_size} bytes")
+    print(f"AESGCM.encrypt() returns {total} bytes")
+    print(f"  [0:{split}] ciphertext ({split} bytes)")
+    print(f"  [{split}:{total}] authentication tag ({result.tag_size} bytes)")
+    print(f"Round trip: {'yes' if result.recovered else 'no'}")
+    print(f"Changed AAD rejected: {'yes' if result.aad_rejected else 'no'}")
     return 0 if result.passed else 1
 
 
@@ -396,6 +411,11 @@ def main() -> int:
         help="compare raw, DER and PEM encodings of one public Ed25519 key",
         description="Reload only the bundled synthetic public key. Requires cryptography.",
     ).set_defaults(show=show_key_formats_demo, algorithm="Ed25519 public key")
+    add_demo(
+        "aead-layout", "Bytes and formats",
+        help="inspect AES-GCM inputs and the ciphertext and tag offsets",
+        description="Use fresh in-memory AES-GCM inputs and public metadata. Requires cryptography.",
+    ).set_defaults(show=show_aead_layout_demo, algorithm="AES-GCM layout")
     add_demo(
         "rsa", "Encryption",
         help="encrypt and decrypt one fixed message twice with RSA-OAEP",
