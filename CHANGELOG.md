@@ -8,3 +8,4 @@
 - Compare the synthetic Ed25519 host key fingerprint with OpenSSH using the [offline SSH demo](README.md#what-does-an-ssh-host-fingerprint-identify).
 - Run the [offline SSH host trust demo](README.md#when-does-an-ssh-host-key-match) to compare a trusted match, an unknown host and a changed key using bundled public fixtures.
 - Run `uv run --offline --extra ssh-public-key python -m knoxbench demo ssh-public-key` to follow RFC 8032 test 1 from a published test seed to the bundled Ed25519 host key, its SSH byte layout and its fingerprint.
+- Run `uv run --offline --extra ssh-client-auth python -m knoxbench demo ssh-client-auth` to see why presenting an allowed public key alone cannot prove possession of the matching Ed25519 private key.

@@ -202,6 +202,27 @@ The two bundled Ed25519 public keys come from RFC 8032 §7.1, tests 1 and 2.
 This policy example makes no connection, parses no `known_hosts` file and
 saves no changes. Exit status `0` means all three decisions were demonstrated.
 
+## Why is presenting an allowed public key insufficient?
+
+```sh
+uv run --offline --extra ssh-client-auth python -m knoxbench demo ssh-client-auth
+```
+
+This offline illustration uses two fresh Ed25519 key pairs in memory and
+a fixed message. It accepts no inputs. The pinned `cryptography` package
+must be installed or cached by uv.
+
+- **Authorization** asks whether the public key is allowed. Only the first
+  key is on the demo's list. Anyone could present its 32 public bytes.
+- **Proof of possession** uses a signature to show that someone with the
+  matching private key signed the message. Checking the same 64-byte
+  signature against an altered message or a different public key fails.
+  The second key's own signature verifies, yet that key remains unlisted.
+
+A fixed message cannot establish who is present now. The demo has no SSH
+handshake, client or server and performs no login. Exit status `0` means
+all five checks gave their expected results.
+
 ## Verify the setup
 
 Check the lockfile, sync the project environment and run the full suite.

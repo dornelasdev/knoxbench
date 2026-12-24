@@ -11,6 +11,7 @@ from .ed25519_demo import run_ed25519_demo
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 from .rsa_demo import run_rsa_demo
+from .ssh_client_auth import run_ssh_client_auth_demo
 from .ssh_fingerprint import run_ssh_fingerprint_demo
 from .ssh_public_key import run_ssh_public_key_demo
 from .ssh_trust import Decision, run_ssh_trust_demo
@@ -130,6 +131,27 @@ def show_ssh_trust_demo() -> int:
     return 0
 
 
+def show_ssh_client_auth_demo() -> int:
+    result = run_ssh_client_auth_demo()
+    print("Offline Ed25519 illustration. No SSH handshake or login.")
+    print(
+        f"Raw public key: {result.public_key_size} bytes  "
+        f"Signature: {result.signature_size} bytes"
+    )
+    print(f"{'Case':<21}{'Key allowed':<14}Signature")
+    for label, check in (
+        ("Public key only", result.key_only),
+        ("Original message", result.original),
+        ("Altered message", result.altered),
+        ("Wrong public key", result.wrong_key),
+        ("Other key signs", result.other_signer),
+    ):
+        allowed = "yes" if check.allowed else "no"
+        print(f"{label:<21}{allowed:<14}{check.signature}")
+    print("An allowed public key alone cannot prove possession.")
+    return 0 if result.passed else 1
+
+
 def sha256_hex(value: str) -> str:
     if not re.fullmatch(r"[0-9a-fA-F]{64}", value):
         raise argparse.ArgumentTypeError("expected 64 hexadecimal digits for SHA-256")
@@ -215,6 +237,14 @@ def main() -> int:
         help="follow an RFC test seed to an Ed25519 SSH public key and fingerprint",
         description="Use only RFC 8032 test 1 offline. Requires cryptography.",
     ).set_defaults(show=show_ssh_public_key_demo, algorithm="SSH public key")
+    demos.add_parser(
+        "ssh-client-auth",
+        help="distinguish an allowed public key from proof of possession",
+        description=(
+            "Offline Ed25519 illustration only. No SSH handshake or login. "
+            "Requires cryptography."
+        ),
+    ).set_defaults(show=show_ssh_client_auth_demo, algorithm="SSH client proof")
 
     # Expand the example and strip only the legacy command prefix before parsing.
     argv = sys.argv[1:]
