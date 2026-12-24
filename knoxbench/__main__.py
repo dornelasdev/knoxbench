@@ -9,6 +9,7 @@ from .aes_gcm_demo import run_aes_gcm_demo
 from .chacha20_demo import run_chacha20_demo
 from .digest import ALGORITHMS, digest_file
 from .ed25519_demo import run_ed25519_demo
+from .hash_bench import DEFAULT_BYTES, MAX_BYTES, run_hash_benchmark
 from .hmac_demo import run_hmac_demo
 from .ml_dsa_demo import run_ml_dsa_demo
 from .ml_kem_demo import run_ml_kem_demo
@@ -264,19 +265,24 @@ def main() -> int:
     power.add_argument("exponent", type=int, help="nonnegative integer")
     power.add_argument("modulus", type=int, help="positive integer")
 
-    bench_pow = commands.add_parser(
+    bench = commands.add_parser(
         "bench",
-        help=f"time built-in pow{WORKLOAD}",
-        description=f"Time built-in pow{WORKLOAD}. Output goes to the console by default.",
-        epilog="The longer form 'bench pow' accepts the same options.",
+        help="time built-in pow or hash a synthetic payload",
+        description=f"Time pow{WORKLOAD} by default, or use 'bench hash' for SHA-256 and SHA3-256.",
+        epilog="Try 'python3 -m knoxbench bench hash --bytes 4096'.",
     )
-    bench_pow.add_argument(
+    bench.add_argument("workload", nargs="?", choices=("pow", "hash"), default="pow")
+    bench.add_argument(
+        "--bytes", dest="byte_count", type=int, metavar="N",
+        help=f"hash only: payload size from 0 to {MAX_BYTES} bytes (default {DEFAULT_BYTES})",
+    )
+    bench.add_argument(
         "-r", "--repeat", type=int, default=20, help="batches (default 20)"
     )
-    bench_pow.add_argument(
+    bench.add_argument(
         "-b", "--batch-size", type=int, default=1000, help="calls per batch (default 1000)"
     )
-    bench_pow.add_argument(
+    bench.add_argument(
         "-o", "--csv", type=Path, metavar="FILE", help="save a new CSV file"
     )
 
@@ -394,11 +400,11 @@ def main() -> int:
         ),
     ).set_defaults(show=show_ssh_session_keys_demo, algorithm="Session key")
 
-    # Expand the example and strip only the legacy command prefix before parsing.
+    # Expand the trace example and accept the legacy trace pow prefix.
     argv = sys.argv[1:]
     if argv == ["trace"]:
         argv.extend(map(str, WORKLOAD))
-    elif argv[:2] in (["trace", "pow"], ["bench", "pow"]):
+    elif argv[:2] == ["trace", "pow"]:
         del argv[1]
     args = parser.parse_args(argv)
 
@@ -432,11 +438,17 @@ def main() -> int:
 
     if args.command == "bench":
         try:
-            run_benchmark(args.repeat, args.batch_size, args.csv)
+            if args.workload == "hash":
+                size = DEFAULT_BYTES if args.byte_count is None else args.byte_count
+                run_hash_benchmark(args.repeat, args.batch_size, size, args.csv)
+            else:
+                if args.byte_count is not None:
+                    bench.error("--bytes is only available for bench hash")
+                run_benchmark(args.repeat, args.batch_size, args.csv)
         except FileExistsError:
-            bench_pow.error(f"{args.csv} already exists. Choose a new --csv path.")
+            bench.error(f"{args.csv} already exists. Choose a new --csv path.")
         except (ValueError, OSError) as error:
-            bench_pow.error(str(error))
+            bench.error(str(error))
         except RuntimeError as error:
             print(f"Check failed: {error}", file=sys.stderr)
             return 1

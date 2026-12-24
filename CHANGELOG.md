@@ -18,3 +18,4 @@
 - Run `uv run --offline --extra ml-kem python -m knoxbench demo ml-kem` to see the ML-KEM-768 public key and ciphertext lengths and confirm shared-key agreement (FIPS 203).
 - Run `uv run --offline --extra ml-dsa python -m knoxbench demo ml-dsa` to verify an ML-DSA-65 signature and see a one-byte message change fail verification (FIPS 204).
 - Browse runnable commands by purpose with `uv run --offline python -m knoxbench demo list`, including each required uv extra.
+- Time SHA-256 and SHA3-256 over the same synthetic bytes with `uv run --offline python -m knoxbench bench hash --bytes 4096`. Optional CSV samples omit machine information.

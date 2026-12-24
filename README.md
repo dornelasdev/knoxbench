@@ -73,6 +73,22 @@ The CSV records one row per batch with raw nanoseconds, ns/call, inputs,
 batch settings, Python, platform, processor and timer. Existing files are
 never overwritten.
 
+## How long does each hash take on the same public payload?
+
+```sh
+uv run --offline python -m knoxbench bench hash --bytes 4096
+```
+
+`bench hash` builds one buffer of repeated ASCII `a` bytes before timing.
+Use `--bytes` to change its length (default 1,024, range 0 to 16 MiB).
+Each call computes a complete SHA-256 or SHA3-256 digest in memory.
+Median and median absolute deviation (MAD) describe the batch averages
+in nanoseconds per call. Results describe this run only.
+
+Use the same `-r` and `-b` settings as `bench pow`. Add `-o hash.csv` for a
+new file with one row per algorithm per batch. Only workload settings,
+algorithm names, timer and measurements are recorded.
+
 ## Does this file match a trusted SHA-256 digest?
 
 ```sh
