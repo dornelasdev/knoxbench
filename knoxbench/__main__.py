@@ -3,6 +3,7 @@
 import argparse
 import re
 import sys
+from contextlib import suppress
 from pathlib import Path
 
 from .aes_gcm_demo import run_aead_layout_demo, run_aes_gcm_demo
@@ -356,6 +357,10 @@ def main() -> int:
     )
     bench.add_argument("workload", nargs="?", choices=("pow", "hash"), default="pow")
     bench.add_argument(
+        "--live", action="store_true",
+        help="hash only: observe batch progress and running median/MAD. Omit for comparisons.",
+    )
+    bench.add_argument(
         "--bytes", dest="byte_count", type=int, metavar="N",
         help=f"hash only: payload size from 0 to {MAX_BYTES} bytes (default {DEFAULT_BYTES})",
     )
@@ -548,14 +553,26 @@ def main() -> int:
         try:
             if args.workload == "hash":
                 size = DEFAULT_BYTES if args.byte_count is None else args.byte_count
-                run_hash_benchmark(args.repeat, args.batch_size, size, args.csv)
+                run_hash_benchmark(args.repeat, args.batch_size, size, args.csv, live=args.live)
             else:
+                if args.live:
+                    bench.error("--live is only available for bench hash")
                 if args.byte_count is not None:
                     bench.error("--bytes is only available for bench hash")
                 run_benchmark(args.repeat, args.batch_size, args.csv)
+        except KeyboardInterrupt:
+            if not args.live:
+                raise
+            print("Hash benchmark interrupted.", file=sys.stderr)
+            return 130
         except FileExistsError:
             bench.error(f"{args.csv} already exists. Choose a new --csv path.")
         except (ValueError, OSError) as error:
+            if args.live and isinstance(error, BrokenPipeError):
+                # Stop a second flush to a closed pipe during interpreter shutdown.
+                with suppress(BrokenPipeError):
+                    sys.stdout.close()
+                return 1
             bench.error(str(error))
         except RuntimeError as error:
             print(f"Check failed: {error}", file=sys.stderr)

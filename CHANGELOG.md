@@ -24,3 +24,4 @@
 - See where SHA-256 padding adds a second block with `uv run --offline python -m knoxbench demo sha256-padding`. The [README guide](README.md#which-demo-should-i-run) now groups starting points by topic.
 - Compare raw, DER/SPKI and PEM sizes and reload the same bundled Ed25519 public key with `uv run --offline --extra key-formats python -m knoxbench demo key-formats`.
 - Inspect the ciphertext and tag offsets returned by AES-GCM and check how public metadata is authenticated with `uv run --offline --extra aead-layout python -m knoxbench demo aead-layout`.
+- Watch hash batches and running median and MAD with `uv run --offline python -m knoxbench bench hash --live`. Redirected output uses bounded plain text. The final summary and CSV format are unchanged.

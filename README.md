@@ -96,6 +96,22 @@ Use the same `-r` and `-b` settings as `bench pow`. Add `-o hash.csv` for a
 new file with one row per algorithm per batch. Only workload settings,
 algorithm names, timer and measurements are recorded.
 
+### How do the timings settle as batches finish?
+
+```sh
+uv run --offline python -m knoxbench bench hash --live
+```
+
+Each algorithm gets one updating terminal line. The median and MAD use
+all completed batch averages for that algorithm, in nanoseconds per call.
+Long runs refresh at roughly one-percent intervals. Redirected output
+uses plain text with at most five progress lines per algorithm.
+
+Use `--live` for observation. Updates happen after the batch timer stops,
+but printing can still affect scheduling and thermal conditions for later
+batches. Omit `--live` for cleaner comparisons. The final summary, CSV
+columns and `--bytes`, `-r`, `-b` and `-o` options stay the same.
+
 ## How does SHA-256 padding cross a block boundary?
 
 ```sh
