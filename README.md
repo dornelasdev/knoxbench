@@ -208,6 +208,18 @@ ciphertext goes back to the recipient, who decapsulates it to recover the
 same key. Both roles run in memory using `cryptography`. The demo checks
 agreement without authenticating either party.
 
+## Will a signed update still verify if its version number changes?
+
+```sh
+uv run --offline --extra ml-dsa python -m knoxbench demo ml-dsa
+```
+
+The demo signs `Knoxbench update 1` once with a fresh ML-DSA-65 key
+([NIST FIPS 204](https://doi.org/10.6028/NIST.FIPS.204)). The verifier
+loads the 1,952-byte public key and checks the 3,309-byte signature.
+It accepts the original message and rejects `Knoxbench update 2` with
+the same signature. The demo assumes the verifier trusts the public key.
+
 ## How does an Ed25519 seed become an SSH public key?
 
 ```sh

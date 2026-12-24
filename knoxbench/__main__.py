@@ -10,6 +10,7 @@ from .chacha20_demo import run_chacha20_demo
 from .digest import ALGORITHMS, digest_file
 from .ed25519_demo import run_ed25519_demo
 from .hmac_demo import run_hmac_demo
+from .ml_dsa_demo import run_ml_dsa_demo
 from .ml_kem_demo import run_ml_kem_demo
 from .pbkdf2_demo import run_pbkdf2_demo
 from .pow_bench import WORKLOAD, run_benchmark
@@ -132,6 +133,22 @@ def show_ml_kem_demo() -> int:
     print(f"Encapsulation ciphertext: {result.ciphertext_size} bytes")
     print(f"Shared key: {result.shared_key_size} bytes")
     print(f"Shared keys match: {'yes' if result.keys_match else 'no'}")
+    return 0 if result.passed else 1
+
+
+def show_ml_dsa_demo() -> int:
+    from cryptography.exceptions import UnsupportedAlgorithm
+
+    try:
+        result = run_ml_dsa_demo()
+    except UnsupportedAlgorithm:
+        print("ML-DSA-65 is unavailable in this cryptography backend.", file=sys.stderr)
+        return 1
+
+    print(f"ML-DSA-65 public key: {result.public_key_size} bytes")
+    print(f"Signature: {result.signature_size} bytes")
+    print(f"Original message verified: {'yes' if result.original_verified else 'no'}")
+    print(f"Altered message rejected: {'yes' if result.altered_rejected else 'no'}")
     return 0 if result.passed else 1
 
 
@@ -322,6 +339,11 @@ def main() -> int:
         help="establish a shared key with ML-KEM-768 offline",
         description="Check local encapsulation and decapsulation. Requires cryptography.",
     ).set_defaults(show=show_ml_kem_demo, algorithm="ML-KEM-768")
+    demos.add_parser(
+        "ml-dsa",
+        help="verify a public update with ML-DSA-65 before and after a one-byte change",
+        description="Use a fresh signing key and a fixed public message. Requires cryptography.",
+    ).set_defaults(show=show_ml_dsa_demo, algorithm="ML-DSA-65")
     demos.add_parser(
         "ssh-fingerprint",
         help="show the OpenSSH SHA-256 fingerprint of a synthetic host key",
