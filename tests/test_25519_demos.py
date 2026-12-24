@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from knoxbench.ed25519_demo import run_ed25519_demo
-from knoxbench.x25519_demo import run_x25519_demo
+from knoxbench.x25519_demo import run_ssh_session_keys_demo, run_x25519_demo
 
 
 requires_crypto = unittest.skipUnless(
@@ -113,3 +113,49 @@ class X25519DemoTests(unittest.TestCase):
         run = run_demo("x25519", "peer")
         self.assertEqual(run.returncode, 2)
         self.assertEqual(run.stdout, "")
+
+
+class SessionKeysTests(unittest.TestCase):
+    @requires_crypto
+    def test_both_directions_and_cli_summary(self):
+        run = run_demo("ssh-session-keys")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stderr, "")
+        self.assertEqual(
+            run.stdout,
+            "Key size per direction: 32 bytes\n"
+            "A send matches B receive: yes\n"
+            "B send matches A receive: yes\n"
+            "Directions use different keys: yes\n"
+            "A -> B authenticated round trip: yes\n"
+            "B -> A authenticated round trip: yes\n",
+        )
+
+    @requires_crypto
+    def test_label_pairs_and_reused_key_fail_the_demo(self):
+        with patch("cryptography.hazmat.primitives.kdf.hkdf.HKDF") as hkdf:
+            hkdf.return_value.derive.return_value = bytes(32)
+            result = run_ssh_session_keys_demo()
+        labels = [call.kwargs["info"] for call in hkdf.call_args_list]
+        self.assertEqual(labels, [b"knoxbench/session/A-to-B"] * 2 + [b"knoxbench/session/B-to-A"] * 2)
+        self.assertEqual(len({call.kwargs["salt"] for call in hkdf.call_args_list}), 1)
+        self.assertTrue(result.forward_match and result.reverse_match)
+        self.assertFalse(result.directions_differ)
+        self.assertFalse(result.passed)
+
+    @requires_crypto
+    def test_mismatched_receive_key_fails_only_its_direction(self):
+        with patch("knoxbench.x25519_demo._derive") as derive:
+            derive.side_effect = [bytes([n]) * 32 for n in (1, 2, 3, 3)]
+            result = run_ssh_session_keys_demo()
+        self.assertFalse(result.forward_match)
+        self.assertFalse(result.forward_recovered)
+        self.assertTrue(result.reverse_match and result.reverse_recovered)
+        self.assertFalse(result.passed)
+
+    def test_no_dependency_or_external_input(self):
+        run = run_demo("ssh-session-keys", stdlib_only=True)
+        self.assertEqual(run.returncode, 1)
+        self.assertEqual(run.stdout, "")
+        self.assertIn("--extra ssh-session-keys", run.stderr)
+        self.assertEqual(run_demo("ssh-session-keys", "peer", stdlib_only=True).returncode, 2)

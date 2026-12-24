@@ -15,7 +15,7 @@ from .ssh_client_auth import run_ssh_client_auth_demo
 from .ssh_fingerprint import run_ssh_fingerprint_demo
 from .ssh_public_key import run_ssh_public_key_demo
 from .ssh_trust import Decision, run_ssh_trust_demo
-from .x25519_demo import run_x25519_demo
+from .x25519_demo import run_ssh_session_keys_demo, run_x25519_demo
 
 
 def print_trace(base: int, exponent: int, modulus: int, trace: PowTrace) -> None:
@@ -152,6 +152,20 @@ def show_ssh_client_auth_demo() -> int:
     return 0 if result.passed else 1
 
 
+def show_ssh_session_keys_demo() -> int:
+    result = run_ssh_session_keys_demo()
+    print(f"Key size per direction: {result.key_size} bytes")
+    for label, ok in (
+        ("A send matches B receive", result.forward_match),
+        ("B send matches A receive", result.reverse_match),
+        ("Directions use different keys", result.directions_differ),
+        ("A -> B authenticated round trip", result.forward_recovered),
+        ("B -> A authenticated round trip", result.reverse_recovered),
+    ):
+        print(f"{label}: {'yes' if ok else 'no'}")
+    return 0 if result.passed else 1
+
+
 def sha256_hex(value: str) -> str:
     if not re.fullmatch(r"[0-9a-fA-F]{64}", value):
         raise argparse.ArgumentTypeError("expected 64 hexadecimal digits for SHA-256")
@@ -245,6 +259,14 @@ def main() -> int:
             "Requires cryptography."
         ),
     ).set_defaults(show=show_ssh_client_auth_demo, algorithm="SSH client proof")
+    demos.add_parser(
+        "ssh-session-keys",
+        help="check separate send and receive keys in an offline example",
+        description=(
+            "Illustrate directional keys with X25519, HKDF and AES-GCM. "
+            "No SSH handshake or SSH KDF. Requires cryptography."
+        ),
+    ).set_defaults(show=show_ssh_session_keys_demo, algorithm="Session key")
 
     # Expand the example and strip only the legacy command prefix before parsing.
     argv = sys.argv[1:]

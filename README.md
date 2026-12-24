@@ -223,6 +223,22 @@ A fixed message cannot establish who is present now. The demo has no SSH
 handshake, client or server and performs no login. Exit status `0` means
 all five checks gave their expected results.
 
+## How can two peers agree on a different key for each direction?
+
+```sh
+uv run --offline --extra ssh-session-keys python -m knoxbench demo ssh-session-keys
+```
+
+Both peers use fresh X25519 key pairs, the same salt and HKDF-SHA256.
+The public label `knoxbench/session/A-to-B` gives A's send key and B's
+receive key. Switching to `knoxbench/session/B-to-A` gives a different
+32-byte key for the reply. Each direction must pass an AES-GCM round trip
+with its own fresh nonce.
+
+This offline example illustrates direction only. It implements neither the
+SSH handshake nor the SSH key derivation function. Peer identities remain
+unauthenticated.
+
 ## Verify the setup
 
 Check the lockfile, sync the project environment and run the full suite.
