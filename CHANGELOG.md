@@ -10,3 +10,4 @@
 - Run `uv run --offline --extra ssh-public-key python -m knoxbench demo ssh-public-key` to follow RFC 8032 test 1 from a published test seed to the bundled Ed25519 host key, its SSH byte layout and its fingerprint.
 - Run `uv run --offline --extra ssh-client-auth python -m knoxbench demo ssh-client-auth` to see why presenting an allowed public key alone cannot prove possession of the matching Ed25519 private key.
 - Check matching send and receive keys and authenticated round trips in both directions with the [offline session key demo](README.md#how-can-two-peers-agree-on-a-different-key-for-each-direction).
+- Run `uv run --offline python -m knoxbench demo hmac-sha256` to check a shared-key tag against the original message, a changed copy and a different key.

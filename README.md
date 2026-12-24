@@ -1,8 +1,8 @@
 # Knoxbench
 
-Run these commands with uv from the repository root. `trace`, `bench` and
-`digest` need only the Python 3.9+ standard library. You can also run them
-with `python3 -m knoxbench` directly.
+Run these commands with uv from the repository root. `trace`, `bench`,
+`digest` and `demo hmac-sha256` need only the Python 3.9+ standard library.
+You can also run them with `python3 -m knoxbench` directly.
 
 Use public toy numbers for the trace. It prints inputs and intermediate values.
 
@@ -75,6 +75,18 @@ The fixture contains just the three bytes `abc`. With `--verify`, exit status
 `0` means match, `1` means mismatch and `2` means invalid input or a file error.
 Authenticity depends on getting the expected digest from a trusted source.
 Use a dedicated password hashing tool for passwords.
+
+## What does a shared key add to a SHA-256 digest?
+
+```sh
+uv run --offline python -m knoxbench demo hmac-sha256
+```
+
+Anyone can recompute SHA-256 after editing a message. An HMAC-SHA256 tag
+also takes 32 bytes, but verifying it requires the shared key. The demo
+checks the original tag against the same message, a one-byte change and
+a different key. Only the original message with the original key passes.
+The temporary keys stay in memory.
 
 ## Does encrypting the same message twice give the same ciphertext?
 

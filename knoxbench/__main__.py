@@ -8,6 +8,7 @@ from pathlib import Path
 from .aes_gcm_demo import run_aes_gcm_demo
 from .digest import sha256_file
 from .ed25519_demo import run_ed25519_demo
+from .hmac_demo import run_hmac_demo
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 from .rsa_demo import run_rsa_demo
@@ -60,6 +61,16 @@ def show_aes_gcm_demo() -> int:
     print(f"Round trip: {'yes' if result.recovered else 'no'}")
     print(f"Modified ciphertext rejected: {'yes' if result.ciphertext_rejected else 'no'}")
     print(f"Modified tag rejected: {'yes' if result.tag_rejected else 'no'}")
+    return 0 if result.passed else 1
+
+
+def show_hmac_demo() -> int:
+    result = run_hmac_demo()
+    print(f"SHA-256 digest: {result.digest_size} bytes (no key)")
+    print(f"HMAC-SHA256 tag: {result.tag_size} bytes (shared key)")
+    print(f"Original message verified: {'yes' if result.original_verified else 'no'}")
+    print(f"Altered message rejected: {'yes' if result.altered_rejected else 'no'}")
+    print(f"Different key rejected: {'yes' if result.wrong_key_rejected else 'no'}")
     return 0 if result.passed else 1
 
 
@@ -226,6 +237,11 @@ def main() -> int:
         help="check an AES-GCM round trip and rejection of modified data",
         description="Use a fresh AES-256 key and a 12-byte nonce. Requires cryptography.",
     ).set_defaults(show=show_aes_gcm_demo, algorithm="AES-GCM")
+    demos.add_parser(
+        "hmac-sha256",
+        help="check a shared-key tag against a message and a changed copy",
+        description="Use a temporary HMAC key and a fixed message with the standard library.",
+    ).set_defaults(show=show_hmac_demo, algorithm="HMAC-SHA256")
     demos.add_parser(
         "ed25519",
         help="verify a signature against the original and a modified message",
