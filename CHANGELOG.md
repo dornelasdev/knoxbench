@@ -14,3 +14,4 @@
 - Compute or verify SHA3-256 with `uv run --offline python -m knoxbench digest --algorithm sha3-256 tests/fixtures/abc.txt`. The default remains SHA-256.
 - Run `uv run --offline --extra chacha20-poly1305 python -m knoxbench demo chacha20-poly1305` to check that changing the public header, ciphertext or tag prevents decryption.
 - Run `uv run --offline python -m knoxbench demo pbkdf2` to compare repeated PBKDF2-HMAC-SHA256 derivations before and after changing only the public salt.
+- Run `uv run --offline --extra rsa-pss python -m knoxbench demo rsa-pss` to verify one signature against the original and changed messages alongside the existing RSA-OAEP encryption example.

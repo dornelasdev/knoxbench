@@ -129,6 +129,19 @@ uv run --extra rsa python -m knoxbench demo rsa
 With SHA-256 for OAEP and MGF1, [RFC 8017 §7.1](https://www.rfc-editor.org/rfc/rfc8017.html#section-7.1)
 limits the message to `256 - 2 × 32 - 2 = 190` bytes. The library rejects 191 bytes.
 
+## How can a recipient check a signed message without decrypting it?
+
+```sh
+uv run --offline --extra rsa-pss python -m knoxbench demo rsa-pss
+```
+
+`demo rsa` uses RSA-OAEP to encrypt a message for the recipient. Here a
+fresh RSA-2048 private key signs public bytes with
+[RSA-PSS](https://www.rfc-editor.org/rfc/rfc8017#section-8.1), SHA-256 and
+MGF1-SHA256. The public key verifies the 256-byte signature against the
+original message. Append one byte and the same signature fails. The
+message stays readable throughout.
+
 ## Does AES-GCM return plaintext if the ciphertext or tag changes?
 
 ```sh

@@ -13,7 +13,7 @@ from .hmac_demo import run_hmac_demo
 from .pbkdf2_demo import run_pbkdf2_demo
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
-from .rsa_demo import run_rsa_demo
+from .rsa_demo import run_rsa_demo, run_rsa_pss_demo
 from .ssh_client_auth import run_ssh_client_auth_demo
 from .ssh_fingerprint import run_ssh_fingerprint_demo
 from .ssh_public_key import run_ssh_public_key_demo
@@ -55,6 +55,14 @@ def show_rsa_demo() -> int:
     print(f"Ciphertext sizes: {first} bytes, {second} bytes")
     print(f"Both recover the source: {'yes' if result.recovered else 'no'}")
     return 0 if result.differ and first == second == 256 and result.recovered else 1
+
+
+def show_rsa_pss_demo() -> int:
+    result = run_rsa_pss_demo()
+    print(f"RSA-PSS signature: {result.signature_size} bytes")
+    print(f"Original message verified: {'yes' if result.original_verified else 'no'}")
+    print(f"Altered message rejected: {'yes' if result.altered_rejected else 'no'}")
+    return 0 if result.passed else 1
 
 
 def show_aes_gcm_demo() -> int:
@@ -257,6 +265,11 @@ def main() -> int:
         help="encrypt and decrypt one fixed message twice with RSA-OAEP",
         description="Use a fresh RSA-2048 key and OAEP with SHA-256. Requires cryptography.",
     ).set_defaults(show=show_rsa_demo, algorithm="RSA-OAEP")
+    demos.add_parser(
+        "rsa-pss",
+        help="verify an RSA-PSS signature before and after a message change",
+        description="Sign a fixed message with RSA-2048, PSS and SHA-256. Requires cryptography.",
+    ).set_defaults(show=show_rsa_pss_demo, algorithm="RSA-PSS")
     demos.add_parser(
         "aes-gcm",
         help="check an AES-GCM round trip and rejection of modified data",
