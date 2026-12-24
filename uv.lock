@@ -312,6 +312,9 @@ chacha20-poly1305 = [
 ed25519 = [
     { name = "cryptography", marker = "python_full_version >= '3.9.2'" },
 ]
+ml-kem = [
+    { name = "cryptography", marker = "python_full_version >= '3.9.2'" },
+]
 rsa = [
     { name = "cryptography", marker = "python_full_version >= '3.9.2'" },
 ]
@@ -342,6 +345,7 @@ requires-dist = [
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'aes-gcm'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'chacha20-poly1305'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'ed25519'", specifier = "==51.0.1" },
+    { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'ml-kem'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'rsa'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'rsa-pss'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'ssh-client-auth'", specifier = "==51.0.1" },
@@ -351,7 +355,7 @@ requires-dist = [
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'ssh-trust'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'x25519'", specifier = "==51.0.1" },
 ]
-provides-extras = ["rsa", "aes-gcm", "ed25519", "x25519", "ssh-fingerprint", "ssh-trust", "ssh-public-key", "ssh-client-auth", "ssh-session-keys", "chacha20-poly1305", "rsa-pss"]
+provides-extras = ["rsa", "aes-gcm", "ed25519", "x25519", "ssh-fingerprint", "ssh-trust", "ssh-public-key", "ssh-client-auth", "ssh-session-keys", "chacha20-poly1305", "rsa-pss", "ml-kem"]
 
 [[package]]
 name = "pycparser"

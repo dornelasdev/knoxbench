@@ -10,6 +10,7 @@ from .chacha20_demo import run_chacha20_demo
 from .digest import ALGORITHMS, digest_file
 from .ed25519_demo import run_ed25519_demo
 from .hmac_demo import run_hmac_demo
+from .ml_kem_demo import run_ml_kem_demo
 from .pbkdf2_demo import run_pbkdf2_demo
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
@@ -116,6 +117,22 @@ def show_x25519_demo() -> int:
     print(f"Derived keys match: {'yes' if result.keys_match else 'no'}")
     print("Peer authentication: none")
     return 0 if result.key_size == 32 and result.keys_match else 1
+
+
+def show_ml_kem_demo() -> int:
+    from cryptography.exceptions import UnsupportedAlgorithm
+
+    try:
+        result = run_ml_kem_demo()
+    except UnsupportedAlgorithm:
+        print("ML-KEM-768 is unavailable in this cryptography backend.", file=sys.stderr)
+        return 1
+
+    print(f"ML-KEM-768 public key: {result.public_key_size} bytes")
+    print(f"Encapsulation ciphertext: {result.ciphertext_size} bytes")
+    print(f"Shared key: {result.shared_key_size} bytes")
+    print(f"Shared keys match: {'yes' if result.keys_match else 'no'}")
+    return 0 if result.passed else 1
 
 
 def show_ssh_fingerprint_demo() -> int:
@@ -300,6 +317,11 @@ def main() -> int:
         help="compare two locally derived keys using X25519 and HKDF",
         description="Derive matching keys without peer authentication. Requires cryptography.",
     ).set_defaults(show=show_x25519_demo, algorithm="X25519")
+    demos.add_parser(
+        "ml-kem",
+        help="establish a shared key with ML-KEM-768 offline",
+        description="Check local encapsulation and decapsulation. Requires cryptography.",
+    ).set_defaults(show=show_ml_kem_demo, algorithm="ML-KEM-768")
     demos.add_parser(
         "ssh-fingerprint",
         help="show the OpenSSH SHA-256 fingerprint of a synthetic host key",

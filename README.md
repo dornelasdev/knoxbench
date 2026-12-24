@@ -195,6 +195,19 @@ whether the 32-byte keys match without printing either key.
 Key agreement alone cannot authenticate the peers. This in-memory demo
 does not implement SSH.
 
+## What must two parties exchange to establish a shared key with ML-KEM?
+
+```sh
+uv run --offline --extra ml-kem python -m knoxbench demo ml-kem
+```
+
+With ML-KEM-768 ([NIST FIPS 203](https://doi.org/10.6028/NIST.FIPS.203)),
+the recipient supplies a 1,184-byte public key. Encapsulation gives the
+sender a 32-byte shared key and a 1,088-byte ciphertext. Only that
+ciphertext goes back to the recipient, who decapsulates it to recover the
+same key. Both roles run in memory using `cryptography`. The demo checks
+agreement without authenticating either party.
+
 ## How does an Ed25519 seed become an SSH public key?
 
 ```sh
