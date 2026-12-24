@@ -206,6 +206,21 @@ signs a fixed synthetic message with a fresh in-memory key. The public key
 verifies the original. Appending one byte makes verification of the same
 signature raise `InvalidSignature`. The CLI prints only the two outcomes.
 
+## Can a changed artifact match a digest and still fail verification?
+
+```sh
+uv run --offline --extra signed-artifact python -m knoxbench demo signed-artifact
+```
+
+A fresh Ed25519 key signs the exact bytes of the bundled
+[sample artifact](knoxbench/fixtures/sample-artifact.txt) once. Appending
+one byte to an in-memory copy breaks both the original SHA-256 match and
+the signature check. Recomputing the digest restores the match. The
+original signature still fails.
+
+A digest needs a trusted reference. A signature needs a trusted public
+key. This demo assumes that key is trusted and writes no signed files.
+
 ## Can two peers derive the same key independently?
 
 ```sh

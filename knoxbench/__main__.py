@@ -17,6 +17,7 @@ from .pbkdf2_demo import run_pbkdf2_demo
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 from .rsa_demo import run_rsa_demo, run_rsa_pss_demo
+from .signed_artifact import ArtifactCheck, run_signed_artifact_demo
 from .ssh_client_auth import run_ssh_client_auth_demo
 from .ssh_fingerprint import run_ssh_fingerprint_demo
 from .ssh_public_key import run_ssh_public_key_demo
@@ -152,6 +153,28 @@ def show_ml_dsa_demo() -> int:
     print(f"Original message verified: {'yes' if result.original_verified else 'no'}")
     print(f"Altered message rejected: {'yes' if result.altered_rejected else 'no'}")
     return 0 if result.passed else 1
+
+
+def show_signed_artifact_demo() -> int:
+    try:
+        checks = run_signed_artifact_demo()
+    except OSError:
+        print("Cannot read the bundled sample artifact.", file=sys.stderr)
+        return 1
+
+    print("sample-artifact.txt  |  This demo assumes a trusted public key.")
+    print(f"{'Case':<30}{'SHA-256':<12}Ed25519")
+    labels = ("Original", "Changed copy", "Changed copy + new digest")
+    for label, check in zip(labels, checks):
+        digest = "match" if check.digest_matches else "mismatch"
+        signature = "verified" if check.signature_verified else "rejected"
+        print(f"{label:<30}{digest:<12}{signature}")
+    expected = (
+        ArtifactCheck(True, True),
+        ArtifactCheck(False, False),
+        ArtifactCheck(True, False),
+    )
+    return 0 if checks == expected else 1
 
 
 def show_x509_demo() -> int:
@@ -384,6 +407,11 @@ def main() -> int:
         help="verify a public update with ML-DSA-65 before and after a one-byte change",
         description="Use a fresh signing key and a fixed public message. Requires cryptography.",
     ).set_defaults(show=show_ml_dsa_demo, algorithm="ML-DSA-65")
+    add_demo(
+        "signed-artifact", "Signatures and message authentication",
+        help="compare a digest and a detached signature on a bundled artifact",
+        description="Use a synthetic signer and in-memory copies only. Requires cryptography.",
+    ).set_defaults(show=show_signed_artifact_demo, algorithm="Signed artifact")
     add_demo(
         "x509", "Certificates and trust",
         help="inspect a synthetic certificate and check signature and dates separately",
