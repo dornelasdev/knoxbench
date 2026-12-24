@@ -10,6 +10,7 @@ from .chacha20_demo import run_chacha20_demo
 from .digest import ALGORITHMS, digest_file
 from .ed25519_demo import run_ed25519_demo
 from .hmac_demo import run_hmac_demo
+from .pbkdf2_demo import run_pbkdf2_demo
 from .pow_bench import WORKLOAD, run_benchmark
 from .pow_trace import PowTrace, trace_pow
 from .rsa_demo import run_rsa_demo
@@ -82,6 +83,15 @@ def show_hmac_demo() -> int:
     print(f"Original message verified: {'yes' if result.original_verified else 'no'}")
     print(f"Altered message rejected: {'yes' if result.altered_rejected else 'no'}")
     print(f"Different key rejected: {'yes' if result.wrong_key_rejected else 'no'}")
+    return 0 if result.passed else 1
+
+
+def show_pbkdf2_demo() -> int:
+    result = run_pbkdf2_demo()
+    print(f"PBKDF2-HMAC-SHA256: {result.iterations} iterations")
+    print(f"Salt: {result.salt_size} bytes  Derived key: {result.key_size} bytes")
+    print(f"Same inputs match: {'yes' if result.repeat_matches else 'no'}")
+    print(f"Changing only the salt changes the key: {'yes' if result.changed_salt_differs else 'no'}")
     return 0 if result.passed else 1
 
 
@@ -262,6 +272,11 @@ def main() -> int:
         help="check a shared-key tag against a message and a changed copy",
         description="Use a temporary HMAC key and a fixed message with the standard library.",
     ).set_defaults(show=show_hmac_demo, algorithm="HMAC-SHA256")
+    demos.add_parser(
+        "pbkdf2",
+        help="see how a public salt affects PBKDF2-HMAC-SHA256",
+        description="Derive keys from fixed public examples with the standard library.",
+    ).set_defaults(show=show_pbkdf2_demo, algorithm="PBKDF2-HMAC-SHA256")
     demos.add_parser(
         "ed25519",
         help="verify a signature against the original and a modified message",

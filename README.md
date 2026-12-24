@@ -1,8 +1,8 @@
 # Knoxbench
 
 Run these commands with uv from the repository root. `trace`, `bench`,
-`digest` and `demo hmac-sha256` need only the Python 3.9+ standard library.
-You can also run them with `python3 -m knoxbench` directly.
+`digest`, `demo hmac-sha256` and `demo pbkdf2` need only the Python 3.9+
+standard library. You can also run them with `python3 -m knoxbench` directly.
 
 Use public toy numbers for the trace. It prints inputs and intermediate values.
 
@@ -99,6 +99,19 @@ also takes 32 bytes, but verifying it requires the shared key. The demo
 checks the original tag against the same message, a one-byte change and
 a different key. Only the original message with the original key passes.
 The temporary keys stay in memory.
+
+## What happens if only the PBKDF2 salt changes?
+
+```sh
+uv run --offline python -m knoxbench demo pbkdf2
+```
+
+PBKDF2-HMAC-SHA256 derives 32 bytes twice from the same public example.
+The results match. Changing one byte of the 16-byte salt changes the result.
+
+The salt distinguishes derivations and can be stored openly. The password
+is the input that would normally stay secret. Here all inputs are public
+and fixed for repeatability. The 100,000 iterations are a demo setting.
 
 ## Does encrypting the same message twice give the same ciphertext?
 
