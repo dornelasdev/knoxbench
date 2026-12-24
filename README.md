@@ -131,6 +131,18 @@ returning plaintext. Only sizes and check results are printed.
 
 The `aes-gcm` extra uses the same Python minimum and `cryptography` pin as `rsa`.
 
+## Can a public header stay readable and still be authenticated?
+
+```sh
+uv run --offline --extra chacha20-poly1305 python -m knoxbench demo chacha20-poly1305
+```
+
+ChaCha20-Poly1305 encrypts a fixed message with a fresh in-memory key and
+12-byte nonce. The public header `record-1` travels separately as associated
+data. Changing only that header to `record-2` makes decryption raise
+`InvalidTag`. Changing the ciphertext or the 16-byte tag independently has
+the same effect. Only the original combination returns the message.
+
 ## Does the same signature verify after a message changes?
 
 ```sh

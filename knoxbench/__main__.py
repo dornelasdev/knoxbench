@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from .aes_gcm_demo import run_aes_gcm_demo
+from .chacha20_demo import run_chacha20_demo
 from .digest import ALGORITHMS, digest_file
 from .ed25519_demo import run_ed25519_demo
 from .hmac_demo import run_hmac_demo
@@ -59,6 +60,16 @@ def show_aes_gcm_demo() -> int:
     result = run_aes_gcm_demo()
     print(f"Nonce: {result.nonce_size} bytes  Tag: {result.tag_size} bytes")
     print(f"Round trip: {'yes' if result.recovered else 'no'}")
+    print(f"Modified ciphertext rejected: {'yes' if result.ciphertext_rejected else 'no'}")
+    print(f"Modified tag rejected: {'yes' if result.tag_rejected else 'no'}")
+    return 0 if result.passed else 1
+
+
+def show_chacha20_demo() -> int:
+    result = run_chacha20_demo()
+    print(f"Nonce: {result.nonce_size} bytes  Tag: {result.tag_size} bytes")
+    print(f"Round trip: {'yes' if result.recovered else 'no'}")
+    print(f"Modified public header rejected: {'yes' if result.header_rejected else 'no'}")
     print(f"Modified ciphertext rejected: {'yes' if result.ciphertext_rejected else 'no'}")
     print(f"Modified tag rejected: {'yes' if result.tag_rejected else 'no'}")
     return 0 if result.passed else 1
@@ -241,6 +252,11 @@ def main() -> int:
         help="check an AES-GCM round trip and rejection of modified data",
         description="Use a fresh AES-256 key and a 12-byte nonce. Requires cryptography.",
     ).set_defaults(show=show_aes_gcm_demo, algorithm="AES-GCM")
+    demos.add_parser(
+        "chacha20-poly1305",
+        help="authenticate a public header and an encrypted message with ChaCha20-Poly1305",
+        description="Use a fresh key and nonce with synthetic data. Requires cryptography.",
+    ).set_defaults(show=show_chacha20_demo, algorithm="ChaCha20-Poly1305")
     demos.add_parser(
         "hmac-sha256",
         help="check a shared-key tag against a message and a changed copy",
