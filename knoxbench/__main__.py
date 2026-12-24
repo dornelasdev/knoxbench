@@ -11,6 +11,7 @@ from .digest import ALGORITHMS, digest_file
 from .ed25519_demo import run_ed25519_demo
 from .hash_bench import DEFAULT_BYTES, MAX_BYTES, run_hash_benchmark
 from .hmac_demo import run_hmac_demo
+from .key_formats import run_key_formats_demo
 from .ml_dsa_demo import run_ml_dsa_demo
 from .ml_kem_demo import run_ml_kem_demo
 from .pbkdf2_demo import run_pbkdf2_demo
@@ -167,6 +168,20 @@ def show_sha256_padding_demo() -> int:
         )
     print(f'hashlib SHA-256("abc"): {digest}')
     return 0
+
+
+def show_key_formats_demo() -> int:
+    try:
+        forms = run_key_formats_demo()
+    except (OSError, ValueError):
+        print("Could not check the bundled Ed25519 public key formats.", file=sys.stderr)
+        return 1
+
+    print("Ed25519      Bytes  Same key after reload")
+    for form in forms:
+        print(f"{form.label:<12} {form.size:>5}  {'yes' if form.matches else 'no'}")
+    print("PEM Base64 decodes to the DER bytes. Base64 provides no encryption.")
+    return 0 if all(form.matches for form in forms) else 1
 
 
 def show_signed_artifact_demo() -> int:
@@ -376,6 +391,11 @@ def main() -> int:
         help="see when SHA-256 padding needs a second block",
         description="Show reference padding sizes for fixed inputs. hashlib computes the digest.",
     ).set_defaults(show=show_sha256_padding_demo, algorithm="SHA-256 padding")
+    add_demo(
+        "key-formats", "Bytes and formats",
+        help="compare raw, DER and PEM encodings of one public Ed25519 key",
+        description="Reload only the bundled synthetic public key. Requires cryptography.",
+    ).set_defaults(show=show_key_formats_demo, algorithm="Ed25519 public key")
     add_demo(
         "rsa", "Encryption",
         help="encrypt and decrypt one fixed message twice with RSA-OAEP",

@@ -17,7 +17,7 @@ the pinned `cryptography` package to be installed or cached by uv.
 
 | Explore | Start here |
 | --- | --- |
-| Bytes and formats | [SHA-256 padding](#how-does-sha-256-padding-cross-a-block-boundary) |
+| Bytes and formats | [SHA-256 padding](#how-does-sha-256-padding-cross-a-block-boundary) · [Key formats](#why-does-one-public-key-have-three-sizes) |
 | Arithmetic and runtime | [Power trace](#which-arithmetic-steps-produce-pow42-163-31243) · [Hash batches](#how-long-does-each-hash-take-on-the-same-public-payload) |
 | Integrity | [File digest](#does-this-file-match-a-trusted-sha-256-digest) · [Signed artifact](#can-a-changed-artifact-match-a-digest-and-still-fail-verification) |
 | Keys and encryption | [Key agreement](#can-two-peers-derive-the-same-key-independently) · [AES-GCM](#does-aes-gcm-return-plaintext-if-the-ciphertext-or-tag-changes) |
@@ -296,6 +296,21 @@ after the certificate's validity window ends on December 31, 2030.
 Two fixed UTC dates make the time check repeatable. This synthetic example
 checks only direct issuance and dates. It makes no TLS connection and
 does not establish chain trust or check a hostname.
+
+## Why does one public key have three sizes?
+
+```sh
+uv run --offline --extra key-formats python -m knoxbench demo key-formats
+```
+
+The [bundled public fixture](knoxbench/fixtures/synthetic_host_ed25519.pub)
+contains a 32-byte Ed25519 key. SubjectPublicKeyInfo (SPKI) adds the
+algorithm identifier and structure, giving 44 bytes in binary DER.
+PEM encodes those DER bytes in Base64 and adds text delimiters and line
+breaks. Base64 is reversible without a key and provides no confidentiality.
+
+The demo reloads all three forms with `cryptography` and compares each
+with the same original public key.
 
 ## How does an Ed25519 seed become an SSH public key?
 

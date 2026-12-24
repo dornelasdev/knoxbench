@@ -22,3 +22,4 @@
 - Inspect a synthetic X.509 certificate and separate issuer signature verification from validity dates with `uv run --offline --extra x509 python -m knoxbench demo x509`.
 - Compare a detached Ed25519 signature with original and recomputed SHA-256 digests using `uv run --offline --extra signed-artifact python -m knoxbench demo signed-artifact`.
 - See where SHA-256 padding adds a second block with `uv run --offline python -m knoxbench demo sha256-padding`. The [README guide](README.md#which-demo-should-i-run) now groups starting points by topic.
+- Compare raw, DER/SPKI and PEM sizes and reload the same bundled Ed25519 public key with `uv run --offline --extra key-formats python -m knoxbench demo key-formats`.
