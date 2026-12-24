@@ -21,6 +21,7 @@ from .ssh_client_auth import run_ssh_client_auth_demo
 from .ssh_fingerprint import run_ssh_fingerprint_demo
 from .ssh_public_key import run_ssh_public_key_demo
 from .ssh_trust import Decision, run_ssh_trust_demo
+from .x509_demo import CHECK_TIMES, run_x509_demo
 from .x25519_demo import run_ssh_session_keys_demo, run_x25519_demo
 
 
@@ -151,6 +152,21 @@ def show_ml_dsa_demo() -> int:
     print(f"Original message verified: {'yes' if result.original_verified else 'no'}")
     print(f"Altered message rejected: {'yes' if result.altered_rejected else 'no'}")
     return 0 if result.passed else 1
+
+
+def show_x509_demo() -> int:
+    result = run_x509_demo()
+    print(f"Subject: {result.subject}")
+    print(f"Issuer: {result.issuer}")
+    print(f"Subject key: Ed25519 ({result.key_size} bytes)")
+    verified = "yes" if result.signature_verified else "no"
+    print(f"Issuer signature: Ed25519 ({result.signature_size} bytes)  Verified: {verified}")
+    print(f"Validity (UTC): {result.not_before.date()} through {result.not_after.date()}")
+    states = [result.validity_at(instant) for instant in CHECK_TIMES]
+    for instant, state in zip(CHECK_TIMES, states):
+        print(f"{instant.date()}: {state}")
+    print("Chain trust not evaluated.")
+    return 0 if result.signature_verified and states == ["within validity", "expired"] else 1
 
 
 def show_ssh_fingerprint_demo() -> int:
@@ -368,6 +384,11 @@ def main() -> int:
         help="verify a public update with ML-DSA-65 before and after a one-byte change",
         description="Use a fresh signing key and a fixed public message. Requires cryptography.",
     ).set_defaults(show=show_ml_dsa_demo, algorithm="ML-DSA-65")
+    add_demo(
+        "x509", "Certificates and trust",
+        help="inspect a synthetic certificate and check signature and dates separately",
+        description="Use a local test issuer and fixed UTC dates. Requires cryptography.",
+    ).set_defaults(show=show_x509_demo, algorithm="X.509 certificate")
     add_demo(
         "ssh-fingerprint", "SSH identity and session concepts",
         help="show the OpenSSH SHA-256 fingerprint of a synthetic host key",

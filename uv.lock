@@ -342,6 +342,9 @@ ssh-trust = [
 x25519 = [
     { name = "cryptography", marker = "python_full_version >= '3.9.2'" },
 ]
+x509 = [
+    { name = "cryptography", marker = "python_full_version >= '3.9.2'" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -358,8 +361,9 @@ requires-dist = [
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'ssh-session-keys'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'ssh-trust'", specifier = "==51.0.1" },
     { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'x25519'", specifier = "==51.0.1" },
+    { name = "cryptography", marker = "python_full_version >= '3.9.2' and extra == 'x509'", specifier = "==51.0.1" },
 ]
-provides-extras = ["rsa", "aes-gcm", "ed25519", "x25519", "ssh-fingerprint", "ssh-trust", "ssh-public-key", "ssh-client-auth", "ssh-session-keys", "chacha20-poly1305", "rsa-pss", "ml-kem", "ml-dsa"]
+provides-extras = ["rsa", "aes-gcm", "ed25519", "x25519", "ssh-fingerprint", "ssh-trust", "ssh-public-key", "ssh-client-auth", "ssh-session-keys", "chacha20-poly1305", "rsa-pss", "ml-kem", "ml-dsa", "x509"]
 
 [[package]]
 name = "pycparser"

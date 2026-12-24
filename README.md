@@ -246,6 +246,21 @@ loads the 1,952-byte public key and checks the 3,309-byte signature.
 It accepts the original message and rejects `Knoxbench update 2` with
 the same signature. The demo assumes the verifier trusts the public key.
 
+## Can an expired certificate still have a valid signature?
+
+```sh
+uv run --offline --extra x509 python -m knoxbench demo x509
+```
+
+The **subject** names the holder of the certificate's public key. The
+**issuer** signs the certificate, binding that name to the key. Both
+use Ed25519 here, with separate keys. The issuer signature verifies even
+after the certificate's validity window ends on December 31, 2030.
+
+Two fixed UTC dates make the time check repeatable. This synthetic example
+checks only direct issuance and dates. It makes no TLS connection and
+does not establish chain trust or check a hostname.
+
 ## How does an Ed25519 seed become an SSH public key?
 
 ```sh
