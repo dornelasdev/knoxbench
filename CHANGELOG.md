@@ -17,3 +17,4 @@
 - Run `uv run --offline --extra rsa-pss python -m knoxbench demo rsa-pss` to verify one signature against the original and changed messages alongside the existing RSA-OAEP encryption example.
 - Run `uv run --offline --extra ml-kem python -m knoxbench demo ml-kem` to see the ML-KEM-768 public key and ciphertext lengths and confirm shared-key agreement (FIPS 203).
 - Run `uv run --offline --extra ml-dsa python -m knoxbench demo ml-dsa` to verify an ML-DSA-65 signature and see a one-byte message change fail verification (FIPS 204).
+- Browse runnable commands by purpose with `uv run --offline python -m knoxbench demo list`, including each required uv extra.

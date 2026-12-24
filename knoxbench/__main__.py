@@ -292,83 +292,101 @@ def main() -> int:
     )
     digest.add_argument("--verify", type=digest_hex, metavar="HEX", help="expected digest")
 
-    demo = commands.add_parser("demo", help="run a library demonstration")
+    demo = commands.add_parser("demo", help="run a demonstration or use demo list to browse by purpose")
     demos = demo.add_subparsers(dest="demo", required=True)
-    demos.add_parser(
-        "rsa",
+    catalog: dict[str, list[str]] = {}
+
+    def add_demo(name: str, purpose: str, *, stdlib: bool = False, **options):
+        extra = "" if stdlib else f" --extra {name}"
+        command = f"uv run --offline{extra} python -m knoxbench demo {name}"
+        catalog.setdefault(purpose, []).append(command)
+        return demos.add_parser(name, **options)
+
+    def show_list() -> int:
+        for purpose, entries in catalog.items():
+            print(purpose)
+            for entry in entries:
+                print(f"  {entry}")
+        return 0
+
+    demos.add_parser("list", help="list runnable offline demos by purpose").set_defaults(
+        show=show_list
+    )
+    add_demo(
+        "rsa", "Encryption",
         help="encrypt and decrypt one fixed message twice with RSA-OAEP",
         description="Use a fresh RSA-2048 key and OAEP with SHA-256. Requires cryptography.",
     ).set_defaults(show=show_rsa_demo, algorithm="RSA-OAEP")
-    demos.add_parser(
-        "rsa-pss",
+    add_demo(
+        "rsa-pss", "Signatures and message authentication",
         help="verify an RSA-PSS signature before and after a message change",
         description="Sign a fixed message with RSA-2048, PSS and SHA-256. Requires cryptography.",
     ).set_defaults(show=show_rsa_pss_demo, algorithm="RSA-PSS")
-    demos.add_parser(
-        "aes-gcm",
+    add_demo(
+        "aes-gcm", "Encryption",
         help="check an AES-GCM round trip and rejection of modified data",
         description="Use a fresh AES-256 key and a 12-byte nonce. Requires cryptography.",
     ).set_defaults(show=show_aes_gcm_demo, algorithm="AES-GCM")
-    demos.add_parser(
-        "chacha20-poly1305",
+    add_demo(
+        "chacha20-poly1305", "Encryption",
         help="authenticate a public header and an encrypted message with ChaCha20-Poly1305",
         description="Use a fresh key and nonce with synthetic data. Requires cryptography.",
     ).set_defaults(show=show_chacha20_demo, algorithm="ChaCha20-Poly1305")
-    demos.add_parser(
-        "hmac-sha256",
+    add_demo(
+        "hmac-sha256", "Signatures and message authentication", stdlib=True,
         help="check a shared-key tag against a message and a changed copy",
         description="Use a temporary HMAC key and a fixed message with the standard library.",
     ).set_defaults(show=show_hmac_demo, algorithm="HMAC-SHA256")
-    demos.add_parser(
-        "pbkdf2",
+    add_demo(
+        "pbkdf2", "Key derivation and agreement", stdlib=True,
         help="see how a public salt affects PBKDF2-HMAC-SHA256",
         description="Derive keys from fixed public examples with the standard library.",
     ).set_defaults(show=show_pbkdf2_demo, algorithm="PBKDF2-HMAC-SHA256")
-    demos.add_parser(
-        "ed25519",
+    add_demo(
+        "ed25519", "Signatures and message authentication",
         help="verify a signature against the original and a modified message",
         description="Sign a fixed message with a fresh Ed25519 key. Requires cryptography.",
     ).set_defaults(show=show_ed25519_demo, algorithm="Ed25519")
-    demos.add_parser(
-        "x25519",
+    add_demo(
+        "x25519", "Key derivation and agreement",
         help="compare two locally derived keys using X25519 and HKDF",
         description="Derive matching keys without peer authentication. Requires cryptography.",
     ).set_defaults(show=show_x25519_demo, algorithm="X25519")
-    demos.add_parser(
-        "ml-kem",
+    add_demo(
+        "ml-kem", "Key derivation and agreement",
         help="establish a shared key with ML-KEM-768 offline",
         description="Check local encapsulation and decapsulation. Requires cryptography.",
     ).set_defaults(show=show_ml_kem_demo, algorithm="ML-KEM-768")
-    demos.add_parser(
-        "ml-dsa",
+    add_demo(
+        "ml-dsa", "Signatures and message authentication",
         help="verify a public update with ML-DSA-65 before and after a one-byte change",
         description="Use a fresh signing key and a fixed public message. Requires cryptography.",
     ).set_defaults(show=show_ml_dsa_demo, algorithm="ML-DSA-65")
-    demos.add_parser(
-        "ssh-fingerprint",
+    add_demo(
+        "ssh-fingerprint", "SSH identity and session concepts",
         help="show the OpenSSH SHA-256 fingerprint of a synthetic host key",
         description="Read only the bundled Ed25519 public key offline. Requires cryptography.",
     ).set_defaults(show=show_ssh_fingerprint_demo, algorithm="SSH fingerprint")
-    demos.add_parser(
-        "ssh-trust",
+    add_demo(
+        "ssh-trust", "SSH identity and session concepts",
         help="compare matching, unknown and changed SSH host keys offline",
         description="Check fictional hosts against bundled public keys. Requires cryptography.",
     ).set_defaults(show=show_ssh_trust_demo, algorithm="SSH host trust")
-    demos.add_parser(
-        "ssh-public-key",
+    add_demo(
+        "ssh-public-key", "SSH identity and session concepts",
         help="follow an RFC test seed to an Ed25519 SSH public key and fingerprint",
         description="Use only RFC 8032 test 1 offline. Requires cryptography.",
     ).set_defaults(show=show_ssh_public_key_demo, algorithm="SSH public key")
-    demos.add_parser(
-        "ssh-client-auth",
+    add_demo(
+        "ssh-client-auth", "SSH identity and session concepts",
         help="distinguish an allowed public key from proof of possession",
         description=(
             "Offline Ed25519 illustration only. No SSH handshake or login. "
             "Requires cryptography."
         ),
     ).set_defaults(show=show_ssh_client_auth_demo, algorithm="SSH client proof")
-    demos.add_parser(
-        "ssh-session-keys",
+    add_demo(
+        "ssh-session-keys", "SSH identity and session concepts",
         help="check separate send and receive keys in an offline example",
         description=(
             "Illustrate directional keys with X25519, HKDF and AES-GCM. "

@@ -11,6 +11,16 @@ uv run python -m knoxbench trace
 uv run python -m knoxbench bench
 ```
 
+## Which demo should I run?
+
+```sh
+uv run --offline python -m knoxbench demo list
+```
+
+Copy a command under the purpose that interests you. The list runs with
+the standard library. Commands with `--extra` use the pinned `cryptography`
+package, which must already be installed or cached for offline use.
+
 ## Which arithmetic steps produce `pow(42, 163, 31243)`?
 
 `trace` runs this example by default. To specify inputs, supply all three
